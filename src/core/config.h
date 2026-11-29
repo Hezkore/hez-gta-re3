@@ -37,7 +37,7 @@ enum Config {
 
 	// Pool sizes
 	NUMPTRNODES = 30000,  // 26000 on PS2
-	NUMENTRYINFOS = 5400, // 3200 on PS2
+	NUMENTRYINFOS = 10000, // 3200 on PS2, 5400 on PC
 	NUMPEDS = 140,        // 90 on PS2
 	NUMVEHICLES = 110,    // 70 on PS2
 	NUMBUILDINGS = 5500,  // 4915 on PS2
