@@ -1,0 +1,28 @@
+{
+	"close": "No one responded in {days} days, so I am closing this issue.\nReply if it still needs a look.",
+	"posts": [
+		{
+			"label": "potentially fixed",
+			"color": "3002a1",
+			"description": "Potentially fixed in the latest or upcoming nightly, please confirm it works",
+			"kind": "question",
+			"opening": "This issue is potentially fixed in the latest nightly release",
+			"rest": ", {nightly}.\nPlease confirm."
+		},
+		{
+			"label": "needs info",
+			"color": "fbca04",
+			"description": "Lacks the information needed to look into it",
+			"kind": "question",
+			"opening": "This issue lacks vital information",
+			"rest": ", such as the steps to repeat it.\nPlease add more details."
+		},
+		{
+			"label": "Liberty City Stories",
+			"not_with": ["III", "Vice City"],
+			"kind": "note",
+			"opening": "Please note that the Liberty City Stories release _will_ be broken",
+			"rest": ", and it is provided as is.\nThe original re3 project never finished it, so this fork mainly brings small bug fixes and will most likely not take it any further."
+		}
+	]
+}

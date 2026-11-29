@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Posts once on every issue that gets a label with a post, closes the ones nobody answers,
+# Posts on issues by their labels from issue-bot.json, closes the questions nobody answers,
 # and trims "[Bug]" style prefixes from the titles, since the labels say the same
 set -euo pipefail
 
+POSTS_FILE="$(dirname "$0")/issue-bot.json"
 BOT="github-actions[bot]"
 DAYS_TO_ANSWER=3
 SECONDS_PER_DAY=86400
@@ -13,62 +14,58 @@ latest_nightly=$(gh api "repos/{owner}/{repo}/releases" \
 	--jq '[.[] | select(.tag_name | startswith("nightly-"))] | first // error("no nightly release found")
 		| "[\(.name)](\(.html_url))"')
 
-# Each label with a post: name, color, description, and the post in two parts.
-# The first part never changes, so the bot knows its own post for each label.
-LABELS=(
-	"potentially fixed"
-	"3002a1"
-	"Potentially fixed in the latest or upcoming nightly, please confirm it works"
-	"This issue is potentially fixed in the latest nightly release"
-	", $latest_nightly.
-Please confirm."
+CLOSE_POST=$(jq -r --arg days "$DAYS_TO_ANSWER" '.close | split("{days}") | join($days)' "$POSTS_FILE")
 
-	"needs info"
-	"fbca04"
-	"Lacks the information needed to look into it"
-	"This issue lacks vital information"
-	", such as the steps to repeat it.
-Please add more details."
-)
-FIELDS_PER_LABEL=5
-
-CLOSE_POST="No one responded in $DAYS_TO_ANSWER days, so I am closing this issue.
-Reply if it still needs a look."
-
-# What to do with an issue, from its labels and comments in the order they happened
+# What to do with an issue, from its labels and comments in the order they happened.
+# A question is asked again after each labeling, a note only once.
+# The opening of a post never changes, so the bot knows its own post for each label.
 NEXT_STEP='
-	(map(select(.event == "labeled" and .label.name == $label)) | last | .created_at) as $labeled_at
-	| map(select(.event == "commented" and .created_at > $labeled_at)) as $comments
+	(if $kind == "question"
+	 then map(select(.event == "labeled" and .label.name == $label)) | last | .created_at
+	 else "" end) as $since
+	| map(select(.event == "commented" and .created_at > $since)) as $comments
 	| ($comments | map(select(.user.login == $bot and (.body | startswith($opening)))) | last) as $post
 	| if $post == null then "post"
-	  elif ($comments | last | .id) == $post.id
+	  elif $kind == "question"
+		and ($comments | map(select(.user.login != $bot or .id == $post.id)) | last | .id) == $post.id
 		and now - ($post.created_at | fromdateiso8601) >= $time_to_answer then "close"
 	  else "wait"
 	  end
 '
 
 next_step() {
-	local number=$1 label=$2 opening=$3
+	local number=$1 label=$2 kind=$3 opening=$4
 	gh api "repos/{owner}/{repo}/issues/$number/timeline" --paginate \
 		--jq '.[] | select(.event == "labeled" or .event == "commented")' |
-		jq -rs --arg label "$label" --arg bot "$BOT" --arg opening "$opening" \
+		jq -rs --arg label "$label" --arg kind "$kind" --arg bot "$BOT" --arg opening "$opening" \
 			--argjson time_to_answer "$((DAYS_TO_ANSWER * SECONDS_PER_DAY))" "$NEXT_STEP"
 }
 
-handle_label() {
-	local label=$1 color=$2 description=$3 opening=$4 rest=$5
-	gh label create "$label" --color "$color" --description "$description" --force > /dev/null
+# Only the bot's own labels have a color in the file, the game labels come from label-game.yml
+handle_post() {
+	local entry=$1 label kind opening post not_with
+	label=$(jq -r .label <<< "$entry")
+	kind=$(jq -r .kind <<< "$entry")
+	opening=$(jq -r .opening <<< "$entry")
+	post="$opening$(jq -r --arg nightly "$latest_nightly" '.rest | split("{nightly}") | join($nightly)' <<< "$entry")"
+	not_with=$(jq -c '.not_with // []' <<< "$entry")
 
-	gh issue list --label "$label" --state open --limit "$MOST_ISSUES" --json number --jq '.[].number' |
+	if jq -e 'has("color")' <<< "$entry" > /dev/null; then
+		gh label create "$label" --color "$(jq -r .color <<< "$entry")" \
+			--description "$(jq -r .description <<< "$entry")" --force > /dev/null
+	fi
+
+	gh issue list --label "$label" --state open --limit "$MOST_ISSUES" --json number,labels |
+	jq -r --argjson not_with "$not_with" '.[] | select(any(.labels[].name; IN($not_with[])) | not) | .number' |
 	while read -r number; do
-		handle_issue "$number" "$label" "$opening$rest" "$opening" || warn "#$number $label: failed"
+		handle_issue "$number" "$label" "$kind" "$opening" "$post" || warn "#$number $label: failed"
 	done
 }
 
 handle_issue() {
-	local number=$1 label=$2 post=$3 opening=$4
+	local number=$1 label=$2 kind=$3 opening=$4 post=$5
 	local step
-	step=$(next_step "$number" "$label" "$opening")
+	step=$(next_step "$number" "$label" "$kind" "$opening") || return
 	echo "issue-bot: #$number $label: $step"
 
 	case $step in
@@ -98,7 +95,7 @@ trim_titles() {
 	done
 }
 
-for ((i = 0; i < ${#LABELS[@]}; i += FIELDS_PER_LABEL)); do
-	handle_label "${LABELS[@]:i:FIELDS_PER_LABEL}"
+jq -c '.posts[]' "$POSTS_FILE" | while read -r entry; do
+	handle_post "$entry"
 done
 trim_titles
