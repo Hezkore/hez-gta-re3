@@ -5543,6 +5543,11 @@ CAutomobile::Fix(void)
 	}
 
 	bIsDamaged = false;
+
+	// PreRender poses the doors from their angles, and would open the frames below again
+	for(component = 0; component < ARRAY_SIZE(Doors); component++)
+		Doors[component].Close();
+
 	RpClumpForAllAtomics((RpClump*)m_rwObject, CVehicleModelInfo::HideAllComponentsAtomicCB, (void*)ATOMIC_FLAG_DAM);
 
 	for(component = CAR_BUMP_FRONT; component < NUM_CAR_NODES; component++){
