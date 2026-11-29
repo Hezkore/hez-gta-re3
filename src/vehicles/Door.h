@@ -34,8 +34,10 @@ public:
 		m_nAxis = axis;
 	}
 	void Open(float ratio);
+	// at rest and shut, with nothing left to draw it between two angles
+	void Close(void) { m_fAngle = m_fPrevAngle = RetAngleWhenClosed(); m_fAngVel = 0.0f; }
 	void Process(CVehicle *veh);
-	float RetAngleWhenClosed(void);	// dead
+	float RetAngleWhenClosed(void);
 	float RetAngleWhenOpen(void);
 	float GetAngleOpenRatio(void);
 	bool IsFullyOpen(void);
