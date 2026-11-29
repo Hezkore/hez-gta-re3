@@ -246,7 +246,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Ask about the potentially fixed issues and close the unanswered ones
+      - name: Post on labeled issues, close the unanswered ones and trim the titles
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/potentially-fixed.sh
+        run: .github/issue-bot.sh
