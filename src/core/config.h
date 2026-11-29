@@ -32,7 +32,7 @@ enum Config {
 
 	// Pool sizes
 	NUMPTRNODES = 50000,	// only 30100
-	NUMENTRYINFOS = 4000,
+	NUMENTRYINFOS = 10000, // 4000 in the original
 	NUMPEDS = 140,		// only 70
 	NUMVEHICLES = 110,	// only 70
 	NUMBUILDINGS = 7000,	// only 6757
