@@ -192,6 +192,7 @@ void RestoreDefDisplay(int8 action) {
 		CMenuManager::m_PrefsShowSubtitles = true;
 		CDraw::ms_bExtendHud = false;
 		CHud::HudPosition = HUD_POSITION_PC;
+		CHud::HideLargeAmmoCount = 0.0f;
 		FrontEndMenuManager.SaveSettings();
 	#endif
 }
@@ -560,6 +561,7 @@ CMenuScreenCustom aScreens[MENUPAGES] = {
 		MENUACTION_SUBTITLES,	"FED_SUB", { nil, SAVESLOT_NONE, MENUPAGE_DISPLAY_SETTINGS },
 		MENUACTION_CFO_SELECT,	"FEM_EHU", { new CCFOSelect((int8*)&CDraw::ms_bExtendHud, "Display", "ExtendHud", off_on, 2, false) },
 		MENUACTION_CFO_SELECT,	"FED_HUP", { new CCFOSelect(&CHud::HudPosition, "Display", "HudPosition", hudPositionTexts, ARRAY_SIZE(hudPositionTexts), false) },
+		MENUACTION_CFO_SELECT, "FEM_HAC", { new CCFOSelect(&CHud::HideLargeAmmoCount, "Display", "HideLargeAmmoCount", off_on, 2, false) },
 		MENUACTION_CFO_DYNAMIC,	"FET_DEF", { new CCFODynamic(nil, nil, nil, nil, RestoreDefDisplay) },
 		MENUACTION_CHANGEMENU,	"FEDS_TB", { nil, SAVESLOT_NONE, MENUPAGE_NONE },
 	},
