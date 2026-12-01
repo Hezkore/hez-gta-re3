@@ -35,6 +35,7 @@ static const CHudLayout HudLayouts[NUM_HUD_POSITIONS] = {
 };
 
 int8 CHud::HudPosition = HUD_POSITION_PC;
+int8 CHud::HideLargeAmmoCount = 0;
 
 const CHudLayout &
 CHud::Layout(void)
@@ -547,7 +548,7 @@ void CHud::Draw()
 		CFont::SetPropOn();
 		CFont::SetFontStyle(FONT_BANK);
 
-		if (!CDarkel::FrenzyOnGoing() && WeaponType != WEAPONTYPE_UNARMED && WeaponType != WEAPONTYPE_BASEBALLBAT) {
+		if (!CDarkel::FrenzyOnGoing() && (!CHud::HideLargeAmmoCount || TotalAmmo <= 9999) && WeaponType != WEAPONTYPE_UNARMED && WeaponType != WEAPONTYPE_BASEBALLBAT) {
 			CFont::SetColor(AMMO_COLOR);
 			CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(CHud::Layout().ammoX), SCREEN_SCALE_Y(73.0f), sPrint);
 		}
