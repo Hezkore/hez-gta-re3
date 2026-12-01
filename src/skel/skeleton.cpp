@@ -158,6 +158,7 @@ rsPreInitCommandLine(RwChar *arg)
 	static const RwChar *OPTION_CHEAT = RWSTRING("-cheat");
 	static const RwChar *OPTION_SPAWN_CAR = RWSTRING("-spawncar");
 	static const RwChar *OPTION_TELEPORT = RWSTRING("-teleport");
+	static const RwChar *OPTION_TIME = RWSTRING("-time");
 #ifdef DEBUG
 	static const RwChar *OPTION_PAD = RWSTRING("-pad");
 #endif
@@ -176,6 +177,8 @@ rsPreInitCommandLine(RwChar *arg)
 			StartOptions::AddCheat(arg);
 		else if( optionTakingValue == OPTION_SPAWN_CAR )
 			StartOptions::SetCar(arg);
+		else if( optionTakingValue == OPTION_TIME )
+			StartOptions::SetTime(arg);
 #ifdef DEBUG
 		else if( optionTakingValue == OPTION_PAD )
 			StartOptions::SetPadFeed(arg);
@@ -204,6 +207,11 @@ rsPreInitCommandLine(RwChar *arg)
 	if( !strcmp(arg, OPTION_TELEPORT) )
 	{
 		optionTakingValue = OPTION_TELEPORT;
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_TIME) )
+	{
+		optionTakingValue = OPTION_TIME;
 		return TRUE;
 	}
 #ifdef DEBUG
