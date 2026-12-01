@@ -1115,8 +1115,8 @@ CVehicle::SetDriver(CPed *driver)
 	if(bFreebies && driver == FindPlayerPed()){
 		if(GetModelIndex() == MI_AMBULAN){
 			#ifdef FIX_BUGS
-        		if(FindPlayerPed()->m_fHealth < 100.0f)
-       			 #endif
+			if(FindPlayerPed()->m_fHealth < 100.0f)
+			#endif
 			FindPlayerPed()->m_fHealth = Min(FindPlayerPed()->m_fHealth + 20.0f, 100.0f);
 		}
 		else if(GetModelIndex() == MI_TAXI)
