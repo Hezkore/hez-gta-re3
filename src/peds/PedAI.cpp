@@ -531,7 +531,10 @@ CPed::ClearLeader(void)
 void
 CPed::UpdateFromLeader(void)
 {
-	if (CTimer::GetTimeInMilliseconds() <= m_objectiveTimer)
+	// the objective timer is over at the very millisecond it ends, as ProcessObjective sees it.
+	// the game clock steps a whole 1000 ms every 30 logical frames, so a frame lands on that
+	// millisecond, and a hooker who follows the driver walked off instead of getting in
+	if (CTimer::GetTimeInMilliseconds() < m_objectiveTimer)
 		return;
 
 	if (!m_leader)
