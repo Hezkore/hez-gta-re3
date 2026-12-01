@@ -3,12 +3,13 @@
 class CVehicle;
 class CVector;
 
-// Command line options such as -cheat, -spawncar and -teleport, which act once the player can play
+// Command line options such as -cheat, -spawncar, -teleport and -time, which act once the player can play
 namespace StartOptions
 {
 	void AddCheat(const char *cheat);
 	void SetCar(const char *modelName);
 	void SetTeleport(const char *coordinates);
+	void SetTime(const char *time);
 	void Apply(void);
 }
 

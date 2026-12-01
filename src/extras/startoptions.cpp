@@ -8,6 +8,8 @@
 #include "Bike.h"
 #include "Boat.h"
 #include "Camera.h"
+#include "Clock.h"
+#include "General.h"
 #include "ModelInfo.h"
 #include "Pad.h"
 #include "PathFind.h"
@@ -20,15 +22,21 @@
 #define NEAREST_ROAD_SEARCH_RANGE 100.0f
 #define SPAWN_HEIGHT 4.0f
 #define SPAWN_HEADING 3.49f
+#define GROUND_CLEARANCE 0.2f
 #define BOAT_SPAWN_DISTANCE 15.0f
 #define TELEPORT_GROUND_VALUES 2
 #define TELEPORT_ALL_VALUES 3
+#define HOURS_PER_DAY 24
+#define MINUTES_PER_HOUR 60
 
 static char cheats[CHEATS_SIZE];
 static char carName[CAR_NAME_SIZE];
 static bool isTeleportWaiting;
 static bool hasTeleportHeight;
 static CVector teleportPosition;
+static bool isTimeWaiting;
+static int timeHours;
+static int timeMinutes;
 
 void
 StartOptions::AddCheat(const char *cheat)
@@ -58,6 +66,19 @@ StartOptions::SetTeleport(const char *coordinates)
 	teleportPosition = position;
 	hasTeleportHeight = count == TELEPORT_ALL_VALUES;
 	isTeleportWaiting = true;
+}
+
+void
+StartOptions::SetTime(const char *time)
+{
+	int hours, minutes;
+	if ( sscanf(time, "%d:%d", &hours, &minutes) != 2 || hours < 0 || hours >= HOURS_PER_DAY || minutes < 0 || minutes >= MINUTES_PER_HOUR ) {
+		printf("-time needs HH:MM, not %s\n", time);
+		return;
+	}
+	timeHours = hours;
+	timeMinutes = minutes;
+	isTimeWaiting = true;
 }
 
 static bool
@@ -100,11 +121,16 @@ SpawnCarForPlayer(void)
 void
 StartOptions::Apply(void)
 {
-	if ( (cheats[0] == '\0' && carName[0] == '\0' && !isTeleportWaiting) || !IsPlayerInControl() )
+	if ( (cheats[0] == '\0' && carName[0] == '\0' && !isTeleportWaiting && !isTimeWaiting) || !IsPlayerInControl() )
 		return;
 
 	if ( cheats[0] != '\0' )
 		TypeCheats();
+	if ( isTimeWaiting ) {
+		debug("setting the clock to %02d:%02d\n", timeHours, timeMinutes);
+		CClock::SetGameClock(timeHours, timeMinutes);
+		isTimeWaiting = false;
+	}
 	if ( isTeleportWaiting ) {
 		debug("teleporting to %f,%f,%f\n", teleportPosition.x, teleportPosition.y, teleportPosition.z);
 		TeleportPlayer(teleportPosition, hasTeleportHeight);
@@ -112,6 +138,27 @@ StartOptions::Apply(void)
 	}
 	if ( carName[0] != '\0' )
 		SpawnCarForPlayer();
+}
+
+// Dropping the car from above with one fixed heading flipped it onto its roof where it
+// landed across a curb, so it stands on the ground and faces along the road instead
+static void
+PlaceCarOnRoad(CVehicle *vehicle, CPathNode &node)
+{
+	CVector position = node.GetPosition();
+	float heading = SPAWN_HEADING;
+	if ( node.numLinks > 0 ) {
+		CVector along = ThePaths.m_pathNodes[ThePaths.ConnectedNode(node.firstLink)].GetPosition() - position;
+		heading = CGeneral::GetATanOfXY(along.x, along.y) - HALFPI;
+	}
+
+	bool isGroundFound;
+	float groundZ = CWorld::FindGroundZFor3DCoord(position.x, position.y, position.z + SPAWN_HEIGHT, &isGroundFound);
+	if ( isGroundFound )
+		position.z = groundZ;
+	vehicle->SetPosition(position);
+	vehicle->SetOrientation(0.0f, 0.0f, heading);
+	vehicle->GetMatrix().GetPosition().z += vehicle->GetDistanceFromCentreOfMassToBaseOfModel() + GROUND_CLEARANCE;
 }
 
 CVehicle *
@@ -134,17 +181,17 @@ SpawnCarOnNearestRoad(int32 modelId)
 	if ( isBoat ) {
 		vehicle = new CBoat(modelId, RANDOM_VEHICLE);
 		vehicle->SetPosition(TheCamera.GetPosition() + TheCamera.GetForward() * BOAT_SPAWN_DISTANCE);
+		vehicle->GetMatrix().GetPosition().z += SPAWN_HEIGHT;
+		vehicle->SetOrientation(0.0f, 0.0f, SPAWN_HEADING);
 	} else {
 		if ( CModelInfo::IsBikeModel(modelId) )
 			vehicle = new CBike(modelId, RANDOM_VEHICLE);
 		else
 			vehicle = new CAutomobile(modelId, RANDOM_VEHICLE);
-		vehicle->SetPosition(ThePaths.m_pathNodes[node].GetPosition());
+		PlaceCarOnRoad(vehicle, ThePaths.m_pathNodes[node]);
 	}
 
 	vehicle->bHasBeenOwnedByPlayer = true;
-	vehicle->GetMatrix().GetPosition().z += SPAWN_HEIGHT;
-	vehicle->SetOrientation(0.0f, 0.0f, SPAWN_HEADING);
 	vehicle->SetStatus(STATUS_ABANDONED);
 	vehicle->m_nDoorLock = CARLOCK_UNLOCKED;
 	CWorld::Add(vehicle);
