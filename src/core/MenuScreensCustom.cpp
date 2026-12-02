@@ -192,7 +192,7 @@ void RestoreDefDisplay(int8 action) {
 		CMenuManager::m_PrefsShowSubtitles = true;
 		CDraw::ms_bExtendHud = false;
 		CHud::HudPosition = HUD_POSITION_PC;
-		CHud::HideLargeAmmoCount = 0.0f;
+		CHud::HideLargeAmmoCount = 0;
 		FrontEndMenuManager.SaveSettings();
 	#endif
 }
