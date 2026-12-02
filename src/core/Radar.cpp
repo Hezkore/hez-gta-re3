@@ -20,6 +20,9 @@
 #include "Streaming.h"
 #include "SpecialFX.h"
 
+#define RADAR_ARROW_SIZE 8.0f
+#define MAP_ARROW_SIZE 16.0f
+
 float CRadar::m_radarRange;
 sRadarTrace CRadar::ms_RadarTrace[NUMRADARBLIPS];
 CVector2D vec2DRadarOrigin;
@@ -47,6 +50,7 @@ CSprite2d CRadar::TonySprite;
 CSprite2d CRadar::WeaponSprite;
 #ifdef MENU_MAP
 CSprite2d CRadar::WaypointSprite;
+bool CRadar::bMapArrowTurns = false;
 #endif
 
 CSprite2d *CRadar::RadarSprites[RADAR_SPRITE_COUNT] = { 
@@ -520,7 +524,7 @@ void CRadar::DrawBlips()
 			else
 				angle = FindPlayerHeading() - (PI + TheCamera.GetForward().Heading());
 
-			DrawRotatingRadarSprite(&CentreSprite, out.x, out.y, 8.0f, angle, 255);
+			DrawRotatingRadarSprite(&CentreSprite, out.x, out.y, RADAR_ARROW_SIZE, angle, 255);
 
 			CVector2D vec2d;
 			vec2d.x = vec2DRadarOrigin.x;
@@ -929,12 +933,12 @@ void CRadar::DrawRadarSprite(uint16 sprite, float x, float y, uint8 alpha)
 	RadarSprites[sprite]->Draw(CRect(x - SCREEN_SCALE_X(8.0f), y - SCREEN_SCALE_Y(8.0f), x + SCREEN_SCALE_X(8.0f), y + SCREEN_SCALE_Y(8.0f)), CRGBA(255, 255, 255, alpha));
 }
 
-void CRadar::DrawRotatingRadarSprite(CSprite2d* sprite, float x, float y, float scale, float angle, int32 alpha)
+void CRadar::DrawRotatingRadarSprite(CSprite2d* sprite, float x, float y, float size, float angle, int32 alpha)
 {
 	CVector curPosn[4];
-	const float sizeX = SCREEN_SCALE_X(scale);
+	const float sizeX = SCREEN_SCALE_X(size);
 	const float correctedAngle = angle - PI / 4.f;
-	const float sizeY = SCREEN_SCALE_Y(scale);
+	const float sizeY = SCREEN_SCALE_Y(size);
 
 	for (uint32 i = 0; i < 4; i++) {
 		const float cornerAngle = i * HALFPI + correctedAngle;
@@ -1523,8 +1527,18 @@ CRadar::DrawYouAreHereSprite(float x, float y)
 		}
 	}
 
-	if (show)
-		DrawRotatingRadarSprite(&CentreSprite, x, y, 16.0f, PI + FindPlayerHeading(), 255);
+	if (!show)
+		return;
+
+	if (bMapArrowTurns)
+		DrawRotatingRadarSprite(&CentreSprite, x, y, MAP_ARROW_SIZE, PI + FindPlayerHeading(), 255);
+	else {
+		float left = x - SCREEN_SCALE_X(12.0f);
+		float top = y;
+		float right = SCREEN_SCALE_X(12.0) + x;
+		float bottom = y - SCREEN_SCALE_Y(24.0f);
+		CentreSprite.Draw(CRect(left, top, right, bottom), CRGBA(255, 255, 255, 255));
+	}
 }
 
 void

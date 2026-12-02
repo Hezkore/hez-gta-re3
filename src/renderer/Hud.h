@@ -54,7 +54,7 @@ class CHud
 {
 public:
 	static int8 HudPosition;
-	static int8 HideLargeAmmoCount;
+	static bool bHideLargeAmmoCount;
 	static const CHudLayout &Layout(void);
 	static int16 m_ItemToFlash;
 	static CSprite2d Sprites[NUM_HUD_SPRITES];
