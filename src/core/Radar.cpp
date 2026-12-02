@@ -19,9 +19,16 @@
 #include "SaveBuf.h"
 #include "Streaming.h"
 #include "SpecialFX.h"
+#include "Garages.h"
+#include "Pickups.h"
 
 #define RADAR_ARROW_SIZE 8.0f
 #define MAP_ARROW_SIZE 16.0f
+
+// Ammu-Nation weapons this close together are one shop, the widest is about 7 metres across
+#define SHOP_PICKUP_GROUP_DISTANCE 15.0f
+// a script icon this close shows the same shop, one Shoreside spray icon is 16 metres from its garage
+#define SCRIPT_SHOP_ICON_DISTANCE 25.0f
 
 float CRadar::m_radarRange;
 sRadarTrace CRadar::ms_RadarTrace[NUMRADARBLIPS];
@@ -52,6 +59,7 @@ CSprite2d CRadar::WeaponSprite;
 CSprite2d CRadar::WaypointSprite;
 bool CRadar::bMapArrowTurns = false;
 #endif
+bool CRadar::bShowAllShops = false;
 
 CSprite2d *CRadar::RadarSprites[RADAR_SPRITE_COUNT] = { 
 	nil,
@@ -539,12 +547,7 @@ void CRadar::DrawBlips()
 
 		CEntity *blipEntity = nil;
 		for(int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
-#ifdef MENU_MAP
-			// A little hack to reuse cleared blips in menu map. hehe
-			if (!CMenuManager::bMenuMapActive || ms_RadarTrace[blipId].m_eBlipType == BLIP_CAR ||
-				ms_RadarTrace[blipId].m_eBlipType == BLIP_CHAR || ms_RadarTrace[blipId].m_eBlipType == BLIP_OBJECT)
-#endif
-			if (!ms_RadarTrace[blipId].m_bInUse)
+			if (!IsBlipDrawn(blipId))
 				continue;
 
 			switch (ms_RadarTrace[blipId].m_eBlipType) {
@@ -647,6 +650,9 @@ void CRadar::DrawBlips()
 					break;
 			}
 		}
+		if (bShowAllShops)
+			DrawShopBlips();
+
 		for(int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
 			if (!ms_RadarTrace[blipId].m_bInUse)
 				continue;
@@ -773,6 +779,83 @@ void CRadar::DrawBlips()
 		}
 #endif
 	}
+}
+
+bool
+CRadar::IsBlipDrawn(int32 i)
+{
+	if (ms_RadarTrace[i].m_bInUse)
+		return true;
+#ifdef MENU_MAP
+	// A little hack to reuse cleared blips in menu map. hehe
+	if (CMenuManager::bMenuMapActive)
+		return ms_RadarTrace[i].m_eBlipType != BLIP_CAR && ms_RadarTrace[i].m_eBlipType != BLIP_CHAR && ms_RadarTrace[i].m_eBlipType != BLIP_OBJECT;
+#endif
+	return false;
+}
+
+// Every Pay 'n' Spray and Ammu-Nation the game knows of, not only those the script shows
+void
+CRadar::DrawShopBlips()
+{
+	for (uint32 i = 0; i < CGarages::NumGarages; i++) {
+		CGarage &garage = CGarages::aGarages[i];
+		if (garage.m_eGarageType == GARAGE_RESPRAY)
+			DrawShopBlip(RADAR_SPRITE_SPRAY, CVector2D(garage.GetGarageCenterX(), garage.GetGarageCenterY()));
+	}
+
+	// an Ammu-Nation is a group of weapon pickups, drawn once at its first pickup
+	for (int i = 0; i < NUMPICKUPS; i++) {
+		const CPickup &pickup = CPickups::aPickUps[i];
+		if (pickup.m_eType != PICKUP_IN_SHOP)
+			continue;
+
+		bool bGroupDrawn = false;
+		for (int j = 0; j < i && !bGroupDrawn; j++)
+			bGroupDrawn = CPickups::aPickUps[j].m_eType == PICKUP_IN_SHOP && (CPickups::aPickUps[j].m_vecPos - pickup.m_vecPos).Magnitude2D() < SHOP_PICKUP_GROUP_DISTANCE;
+		if (!bGroupDrawn)
+			DrawShopBlip(RADAR_SPRITE_WEAPON, pickup.m_vecPos);
+	}
+}
+
+// Like the shops in Vice City, always on the menu map, and on the radar only when in range
+void
+CRadar::DrawShopBlip(uint16 sprite, const CVector2D &pos)
+{
+	if (IsShopShownByScript(sprite, pos))
+		return;
+
+	CVector2D in, out;
+	TransformRealWorldPointToRadarSpace(in, pos);
+	float dist = LimitRadarPoint(in);
+	bool bInRange = dist <= 1.0f;
+#ifdef MENU_MAP
+	bInRange = bInRange || CMenuManager::bMenuMapActive;
+#endif
+	if (!bInRange)
+		return;
+
+	TransformRadarPointToScreenSpace(out, in);
+	DrawRadarSprite(sprite, out.x, out.y, CalculateBlipAlpha(dist));
+}
+
+bool
+CRadar::IsShopShownByScript(uint16 sprite, const CVector2D &pos)
+{
+	for (int i = 0; i < NUMRADARBLIPS; i++) {
+		if (!IsBlipDrawn(i) || ms_RadarTrace[i].m_eRadarSprite != sprite)
+			continue;
+		// the same checks DrawBlips makes before it draws a shop icon
+		if (ms_RadarTrace[i].m_eBlipType != BLIP_COORD && ms_RadarTrace[i].m_eBlipType != BLIP_CONTACT_POINT)
+			continue;
+		if (ms_RadarTrace[i].m_eBlipType == BLIP_CONTACT_POINT && CTheScripts::IsPlayerOnAMission())
+			continue;
+		if (ms_RadarTrace[i].m_eBlipDisplay != BLIP_DISPLAY_BOTH && ms_RadarTrace[i].m_eBlipDisplay != BLIP_DISPLAY_BLIP_ONLY)
+			continue;
+		if ((ms_RadarTrace[i].m_vec2DPos - pos).Magnitude() < SCRIPT_SHOP_ICON_DISTANCE)
+			return true;
+	}
+	return false;
 }
 
 void CRadar::DrawMap()

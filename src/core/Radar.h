@@ -151,6 +151,8 @@ public:
 	static void DrawYouAreHereSprite(float, float);
 	static void ToggleTargetMarker(float, float);
 #endif
+	static bool bShowAllShops;
+
 	static uint8 CalculateBlipAlpha(float dist);
 	static void ChangeBlipBrightness(int32 i, int32 bright);
 	static void ChangeBlipColour(int32 i, int32);
@@ -160,8 +162,12 @@ public:
 	static void ClearBlipForEntity(eBlipType type, int32 id);
 	static int ClipRadarPoly(CVector2D *out, const CVector2D *in);
 	static bool DisplayThisBlip(int32 i);
+	static bool IsBlipDrawn(int32 i);
 	static void Draw3dMarkers();
 	static void DrawBlips();
+	static void DrawShopBlips();
+	static void DrawShopBlip(uint16 sprite, const CVector2D &pos);
+	static bool IsShopShownByScript(uint16 sprite, const CVector2D &pos);
 	static void DrawMap();
 	static void DrawRadarMap();
 	static void DrawRadarMask();

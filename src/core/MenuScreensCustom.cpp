@@ -207,6 +207,7 @@ void RestoreDefEnhancements(int8 action) {
 	#ifdef MENU_MAP
 		CRadar::bMapArrowTurns = false;
 	#endif
+	CRadar::bShowAllShops = false;
 	CHud::bHideLargeAmmoCount = false;
 	FrontEndMenuManager.SaveSettings();
 }
@@ -1032,6 +1033,7 @@ CMenuScreenCustom aScreens[MENUPAGES] = {
 #ifdef MENU_MAP
 		MENUACTION_CFO_SELECT,	"FEM_MAT", { new CCFOSelect((int8*)&CRadar::bMapArrowTurns, "Enhancements", "MapArrowTurns", off_on, 2, false) },
 #endif
+		MENUACTION_CFO_SELECT,	"FEM_SHP", { new CCFOSelect((int8*)&CRadar::bShowAllShops, "Enhancements", "ShowAllShops", off_on, 2, false) },
 		MENUACTION_CFO_SELECT,	"FEM_HAC", { new CCFOSelect((int8*)&CHud::bHideLargeAmmoCount, "Enhancements", "HideLargeAmmoCount", off_on, 2, false) },
 		MENUACTION_CFO_DYNAMIC,	"FET_DEF", { new CCFODynamic(nil, nil, nil, nil, RestoreDefEnhancements) },
 		MENUACTION_CHANGEMENU,	"FEDS_TB", { nil, SAVESLOT_NONE, MENUPAGE_NONE },
