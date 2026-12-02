@@ -1,195 +1,136 @@
-<img src="https://github.com/hezkore/hez-gta-re3/blob/miami/res/images/logo_1024.png?raw=true" alt="reVC logo" width="200">
+<p align="center">
+  <img src="res/images/logo_1024.png" alt="Logo" width="200">
+</p>
 
-## Intro
+<h1 align="center">hez-gta-re3</h1>
+<p align="center">A fork of re3 and reVC, the reversed source code of <a href="https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy">GTA III</a> and <a href="https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy">Vice City</a>.<br>
+Smooth at any framerate, and still plays just like the original.</p>
 
-The original re3 is no longer up, its repository was taken down and GitHub answers with a legal notice now.\
-This is my fork of the last version of it I had, with my own fixes on top.
+<p align="center">
+  <a href="https://web.libera.chat/#hez-re3"><img src="https://img.shields.io/badge/libera.chat-%23hez--re3-ff55dd?logo=liberadotchat&logoColor=white" alt="Chat on libera.chat"></a>
+</p>
 
-In here you'll find the fully reversed source code for GTA III ([master](https://github.com/hezkore/hez-gta-re3/tree/master/) branch) and GTA VC ([miami](https://github.com/hezkore/hez-gta-re3/tree/miami/) branch).
+<p align="center">
+  <a href="#install"><b>Download Here!</b></a>
+</p>
 
-It builds and runs on Windows, Linux, MacOS and FreeBSD, on x86, amd64, arm and arm64.\
-Rendering is handled either by original RenderWare (D3D8)
-or the reimplementation [librw](https://github.com/aap/librw) (D3D9, OpenGL 2.1 or above, OpenGL ES 2.0 or above).\
-Audio is done with MSS (using dlls from original GTA) or OpenAL.
+## About
 
-## My fixes
+GitHub took down the original re3 repository, so this fork started from the last version of it I had.\
+The last README from the re3 team is kept as [ORIGINAL_README.md](ORIGINAL_README.md).
 
-They are in both games. See [My fixes](https://github.com/hezkore/hez-gta-re3/tree/master/#my-fixes) in the master branch readme.
+[GTA III](https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy) lives on the [master](https://github.com/hezkore/hez-gta-re3/tree/master/) branch, [Vice City](https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy) on the [miami](https://github.com/hezkore/hez-gta-re3/tree/miami/) branch.\
+And an unfinished alpha of [Liberty City Stories](https://www.rockstargames.com/games/libertycitystories) on the [lcs](https://github.com/hezkore/hez-gta-re3/tree/lcs/) branch.
 
-## Installation
+Runs on Windows and Linux.
 
-- You **must** own the games. re3 needs [a copy of GTA III](https://store.steampowered.com/app/12100/Grand_Theft_Auto_III/), reVC needs [a copy of GTA Vice City](https://store.steampowered.com/app/12110/Grand_Theft_Auto_Vice_City/).
-- Build it yourself, or grab the newest [nightly](https://github.com/hezkore/hez-gta-re3/releases). Each nightly has these zips:
-  - `re3-windows-amd64-d3d9.zip` and `re3-linux-amd64-opengl.zip` for GTA III
-  - `reVC-windows-amd64-d3d9.zip` and `reVC-linux-amd64-opengl.zip` for GTA Vice City
-  - `reLCS-alpha-windows-amd64-d3d9.zip` and `reLCS-alpha-linux-amd64-opengl.zip` for GTA Liberty City Stories, an unfinished alpha with its own setup on [the lcs branch](https://github.com/hezkore/hez-gta-re3/tree/lcs)
-- The Windows builds use Direct3D 9, and the Linux builds use OpenGL.
-- Extract the zip over the game directory and run the binary in it. The zip has the binary, updated and additional gamefiles and the dlls OpenAL needs.
-- Start the binary with `-loadsave 1` to skip the intro and menus and load save slot 1 straight away, and with `-cheat thugstools` to enter a cheat as soon as you can play. `-cheat` can be given several times. `-spawncar cheetah` puts you in that car on the nearest road, `-teleport X,Y,Z` puts you at those coordinates, or on the ground with only X and Y, and `-time 23:00` sets the clock.
+## Vision
 
-A nightly is built at midnight UTC, but only when a branch has moved since the last one. The ten newest are kept.
+A stable, reliable and bug-free way to play [GTA III](https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy) and [Vice City](https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy).
 
-## Screenshots
+* Crashes and bugs are fixed
+* Attempt to bring back what the PC version lost from the PS2 version
+* Some quality of life enhancements, as long as they keep the original gameplay
+* Changes to the original gameplay are optional, and discussed before implemented
 
-![screen_ 1613087332](https://user-images.githubusercontent.com/1521437/107714111-f84f3200-6ccc-11eb-902e-d757481d579a.png)
-![screen_ 1613086852](https://user-images.githubusercontent.com/1521437/107714115-fa18f580-6ccc-11eb-9de5-eb4cd04865d3.png)
-![screen_ 1613086989](https://user-images.githubusercontent.com/1521437/107714103-f38a7e00-6ccc-11eb-88a3-c8c2033c51d6.png)
-![screen_ 1613087193](https://user-images.githubusercontent.com/1521437/107714106-f4bbab00-6ccc-11eb-96a9-13821d9b9684.png)
+## Changes and Enhancements
 
-## Improvements
+* The game runs internally at 30 FPS like on the PS2, and is interpolated to any framerate
+* Widescreen and ultrawide support, with the HUD and cutscenes kept in shape
+* Full gamepad support, with the PS2 controller setups and a GTA IV setup
+* Much of what SilentPatch, SkyGFX, GInput and the widescreen fix add are built in
 
-We have implemented a number of changes and improvements to the original game.
-They can be configured in `core/config.h`.
-Some of them can be toggled at runtime, some cannot.
+And much more.
 
-* Fixed a lot of smaller and bigger bugs
-* User files (saves and settings) stored in GTA root directory
-* Settings stored in reVC.ini file instead of gta_vc.set
-* Debug menu to do and change various things (Ctrl-M to open)
-* Debug camera (Ctrl-B to toggle)
-* Rotatable camera
-* Gamepad support with the four PS2 controller setups and a GTA IV setup
-* No loading screens between islands ("map memory usage" in menu)
-* Rendering
-  * Widescreen support (properly scaled HUD, Menu and FOV)
-  * PS2 MatFX (vehicle reflections)
-  * PS2 alpha test (better rendering of transparency)
-  * Xbox vehicle rendering
-  * Xbox world lightmap rendering (needs Xbox map)
-  * Xbox ped rim light
-  * Xbox screen rain droplets
-  * More customizable colourfilter
-* Menu
-  * More options
-  * Controller configuration menu
-  * ...
-* Can load DFFs and TXDs from other platforms, possibly with a performance penalty
-* ...
+<p align="center">
+  <a href="res/images/demo1.png"><img src="res/images/demo1.png" alt="Screenshot" width="32%"></a>
+  <a href="res/images/demo2.png"><img src="res/images/demo2.png" alt="Screenshot" width="32%"></a>
+  <a href="res/images/demo3.png"><img src="res/images/demo3.png" alt="Screenshot" width="32%"></a>
+</p>
 
-## To-Do
+## Install
 
-The following things would be nice to have/do:
+You **must** own the original PC games, [GTA III](https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy) for re3 and [Vice City](https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy) for reVC.\
+Both come in [Grand Theft Auto: The Trilogy](https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy).
 
-* Improve performance on lower end devices, especially the OpenGL layer on the Raspberry Pi (if you have experience with this, please get in touch)
-* [PS2 port](https://github.com/GTAmodding/re3/wiki/PS2-port)
-* Xbox port (not quite as important)
-* reverse remaining unused/debug functions
-* compare CodeWarrior build with original binary for more accurate code (very tedious)
+> [!IMPORTANT]
+> The Definitive Edition remaster does **not** work!\
+> Only the original PC games do.
+
+Download the zip for your game and system from the newest [nightly](https://github.com/hezkore/hez-gta-re3/releases).\
+Extract it over the game folder, and run `re3` or `reVC` from there.
+
+Start options, the debug menu and more are explained in the [wiki](https://github.com/hezkore/hez-gta-re3/wiki).
 
 ## Modding
 
-Asset modifications (models, texture, handling, script, ...) should work the same way as with original GTA for the most part.
+Asset mods, such as models, textures, handling and scripts, work the same as in the original games.\
+CLEO scripts work with [CLEO Redux](https://github.com/cleolibrary/CLEO-Redux).\
+Mods that change the code, such as dll and asi mods, do not work.
 
-Mods that make changes to the code (dll/asi, CLEO, limit adjusters) will *not* work.
-Some things these mods do are already implemented in re3 (much of SkyGFX, GInput, SilentPatch, Widescreen fix),
-others can easily be achieved (increasing limis, see `config.h`),
-others will simply have to be rewritten and integrated into the code directly.
-Sorry for the inconvenience.
+## Building
 
-## Building from Source  
+Clone with `git clone --recursive https://github.com/hezkore/hez-gta-re3.git`
 
-When using premake, you may want to point GTA_VC_RE_DIR environment variable to GTA Vice City root folder if you want the executable to be moved there via post-build script.
+<details><summary>Linux</summary>
 
-Clone the repository with `git clone --recursive -b miami https://github.com/GTAmodding/re3.git reVC`. Then `cd reVC` into the cloned repository.
-
-<details><summary>Linux Premake</summary>
-
-For Linux using premake, proceed: [Building on Linux](https://github.com/GTAmodding/re3/wiki/Building-on-Linux)
-
-</details>
-
-<details><summary>Linux Conan</summary>
-
-Install python and conan, and then run build.
+You need the development files for glfw, OpenAL, libsndfile, mpg123 and OpenGL. On Debian and Ubuntu that is:
 ```
-conan export vendor/librw librw/master@
-mkdir build
-cd build
-conan install .. reVC/master@ -if build -o reVC:audio=openal -o librw:platform=gl3 -o librw:gl3_gfxlib=glfw --build missing -s reVC:build_type=RelWithDebInfo -s librw:build_type=RelWithDebInfo
-conan build .. -if build -bf build -pf package
+sudo apt install libglfw3-dev libopenal-dev libsndfile1-dev libmpg123-dev libgl1-mesa-dev
 ```
-</details>
-
-<details><summary>MacOS Premake</summary>
-
-For MacOS using premake, proceed: [Building on MacOS](https://github.com/GTAmodding/re3/wiki/Building-on-MacOS)
-
-</details>
-
-<details><summary>FreeBSD</summary>
-
-For FreeBSD using premake, proceed: [Building on FreeBSD](https://github.com/GTAmodding/re3/wiki/Building-on-FreeBSD)
+Then generate the makefiles and build:
+```
+./premake5Linux --with-librw gmake2
+make -C build config=release_linux-amd64-librw_gl3_glfw-oal
+```
+Reading the keyboard from the X server needs glfw 3.4 or newer. With an older glfw, add `--no-x11-keyboard` to premake.
 
 </details>
 
 <details><summary>Windows</summary>
 
-Assuming you have Visual Studio 2015/2017/2019:
-- Run one of the `premake-vsXXXX.cmd` variants on root folder.
-- Open build/reVC.sln with Visual Studio and compile the solution.
-    
-Microsoft recently discontinued its downloads of the DX9 SDK. You can download an archived version here: https://archive.org/details/dxsdk_jun10
+You need Visual Studio with the v142 toolset and the [DirectX 9 SDK](https://archive.org/details/dxsdk_jun10).
+Run `premake-vs2019.cmd`, then open the solution in `build` and build it.\
+An OpenAL build needs `OpenAL32.dll` and `libmpg123-0.dll` next to the exe, from `vendor/openal-soft/dist/Win64` and `vendor/mpg123/dist/Win64`.
 
-**If you choose OpenAL on Windows** You must read [Running OpenAL build on Windows](https://github.com/GTAmodding/re3/wiki/Running-OpenAL-build-on-Windows).
 </details>
 
-> :information_source: premake has an `--with-lto` option if you want the project to be compiled with Link Time Optimization.
-
-> :information_source: There are various settings in [config.h](https://github.com/GTAmodding/re3/tree/miami/src/core/config.h), you may want to take a look there.
-
-> :information_source: reVC uses completely homebrew RenderWare-replacement rendering engine; [librw](https://github.com/aap/librw/). librw comes as submodule of re3, but you also can use LIBRW enviorenment variable to specify path to your own librw.
-
-If you feel the need, you can also use CodeWarrior 7 to compile reVC using the supplied codewarrior/reVC.mcp project - this requires the original RW34 libraries, and the DX8 SDK. The build is unstable compared to the MSVC builds though, and is mostly meant to serve as a reference.
+Copy the files in `gamefiles` into the game folder, next to the binary.
 
 ## Contributing
-As long as it's not linux/cross-platform skeleton/compatibility layer, all of the code on the repo that's not behind a preprocessor condition(like FIX_BUGS) are **completely** reversed code from original binaries.  
 
-We **don't** accept custom codes, as long as it's not wrapped via preprocessor conditions, or it's linux/cross-platform skeleton/compatibility layer.
+[Issues](https://github.com/hezkore/hez-gta-re3/issues), [discussions](https://github.com/hezkore/hez-gta-re3/discussions) and [pull requests](https://github.com/hezkore/hez-gta-re3/pulls) are welcome.\
+Code follows the [coding style](CODING_STYLE.md), and fixes to the original code go behind `FIX_BUGS`.\
+Changes to the original gameplay must be discussed first.
 
-We accept only these kinds of PRs;
+## Original re3 History
 
-- A new feature that exists in at least one of the GTAs (if it wasn't in III/VC then it doesn't have to be decompilation)  
-- Game, UI or UX bug fixes (if it's a fix to original code, it should be behind FIX_BUGS)
-- Platform-specific and/or unused code that's not been reversed yet
-- Makes reversed code more understandable/accurate, as in "which code would produce this assembly".
-- A new cross-platform skeleton/compatibility layer, or improvements to them
-- Translation fixes, for languages original game supported
-- Code that increase maintainability  
-
-We have a [Coding Style](https://github.com/GTAmodding/re3/blob/master/CODING_STYLE.md) document that isn't followed or enforced very well.
-
-Do not use features from C++11 or later.
-
-
-## History
-
-re3 was started sometime in the spring of 2018,
-initially as a way to test reversed collision and physics code
-inside the game.
-This was done by replacing single functions of the game
-with their reversed counterparts using a dll.
-
-After a bit of work the project lay dormant for about a year
-and was picked up again and pushed to github in May 2019.
-At the time I (aap) had reversed around 10k lines of code and estimated
-the final game to have around 200-250k.
-Others quickly joined the effort (Fire_Head, shfil, erorcun and Nick007J
-in time order, and Serge a bit later) and we made very quick progress
-throughout the summer of 2019
-after which the pace slowed down a bit.
-
-Due to everyone staying home during the start of the Corona pandemic
-everybody had a lot of time to work on re3 again and
-we finally got a standalone exe in April 2020 (around 180k lines by then).
-
-After the initial excitement and fixing and polishing the code further,
-reVC was started in early May 2020 by starting from re3 code,
-not by starting from scratch replacing functions with a dll.
-After a few months of mostly steady progress we considered reVC
-finished in December.
-
-Since then we have started reLCS, which is currently work in progress.
-
+> re3 was started sometime in the spring of 2018,
+> initially as a way to test reversed collision and physics code
+> inside the game.
+> This was done by replacing single functions of the game
+> with their reversed counterparts using a dll.
+>
+> After a bit of work the project lay dormant for about a year
+> and was picked up again and pushed to github in May 2019.
+> At the time I (aap) had reversed around 10k lines of code and estimated
+> the final game to have around 200-250k.
+> Others quickly joined the effort (Fire_Head, shfil, erorcun and Nick007J
+> in time order, and Serge a bit later) and we made very quick progress
+> throughout the summer of 2019
+> after which the pace slowed down a bit.
+>
+> Due to everyone staying home during the start of the Corona pandemic
+> everybody had a lot of time to work on re3 again and
+> we finally got a standalone exe in April 2020 (around 180k lines by then).
+>
+> After the initial excitement and fixing and polishing the code further,
+> reVC was started in early May 2020 by starting from re3 code,
+> not by starting from scratch replacing functions with a dll.
+> After a few months of mostly steady progress we considered reVC
+> finished in December.
+>
+> Since then we have started reLCS, which is currently work in progress.
 
 ## License
 
