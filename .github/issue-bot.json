@@ -4,10 +4,10 @@
 		{
 			"label": "potentially fixed",
 			"color": "3002a1",
-			"description": "Potentially fixed in the latest or upcoming nightly, please close the issue if it works",
+			"description": "Potentially fixed in the latest or upcoming nightly, please confirm by closing the issue",
 			"kind": "question",
 			"opening": "This issue is potentially fixed in the latest nightly release",
-			"rest": ", {nightly}.\nIf it works, please close this issue yourself. If not, reply with what still happens."
+			"rest": ", {nightly}.\nPlease confirm by closing the issue."
 		},
 		{
 			"label": "needs info",
