@@ -520,7 +520,7 @@ void CRadar::DrawBlips()
 			else
 				angle = FindPlayerHeading() - (PI + TheCamera.GetForward().Heading());
 
-			DrawRotatingRadarSprite(&CentreSprite, out.x, out.y, angle, 255);
+			DrawRotatingRadarSprite(&CentreSprite, out.x, out.y, 8.0f, angle, 255);
 
 			CVector2D vec2d;
 			vec2d.x = vec2DRadarOrigin.x;
@@ -929,12 +929,12 @@ void CRadar::DrawRadarSprite(uint16 sprite, float x, float y, uint8 alpha)
 	RadarSprites[sprite]->Draw(CRect(x - SCREEN_SCALE_X(8.0f), y - SCREEN_SCALE_Y(8.0f), x + SCREEN_SCALE_X(8.0f), y + SCREEN_SCALE_Y(8.0f)), CRGBA(255, 255, 255, alpha));
 }
 
-void CRadar::DrawRotatingRadarSprite(CSprite2d* sprite, float x, float y, float angle, int32 alpha)
+void CRadar::DrawRotatingRadarSprite(CSprite2d* sprite, float x, float y, float scale, float angle, int32 alpha)
 {
 	CVector curPosn[4];
-	const float sizeX = SCREEN_SCALE_X(8.0f);
+	const float sizeX = SCREEN_SCALE_X(scale);
 	const float correctedAngle = angle - PI / 4.f;
-	const float sizeY = SCREEN_SCALE_Y(8.0f);
+	const float sizeY = SCREEN_SCALE_Y(scale);
 
 	for (uint32 i = 0; i < 4; i++) {
 		const float cornerAngle = i * HALFPI + correctedAngle;
@@ -1523,13 +1523,8 @@ CRadar::DrawYouAreHereSprite(float x, float y)
 		}
 	}
 
-	if (show) {
-		float left = x - SCREEN_SCALE_X(12.0f);
-		float top = y;
-		float right = SCREEN_SCALE_X(12.0) + x;
-		float bottom = y - SCREEN_SCALE_Y(24.0f);
-		CentreSprite.Draw(CRect(left, top, right, bottom), CRGBA(255, 255, 255, 255));
-	}
+	if (show)
+		DrawRotatingRadarSprite(&CentreSprite, x, y, 16.0f, PI + FindPlayerHeading(), 255);
 }
 
 void
