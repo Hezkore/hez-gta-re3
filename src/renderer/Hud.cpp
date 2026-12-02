@@ -548,6 +548,7 @@ void CHud::Draw()
 		CFont::SetPropOn();
 		CFont::SetFontStyle(FONT_BANK);
 
+		// Show large ammo counts if HideLargeAmmoCount is off or total is under the 9,999 limit (VC-style clamping)
 		if (!CDarkel::FrenzyOnGoing() && (!CHud::HideLargeAmmoCount || TotalAmmo <= 9999) && WeaponType != WEAPONTYPE_UNARMED && WeaponType != WEAPONTYPE_BASEBALLBAT) {
 			CFont::SetColor(AMMO_COLOR);
 			CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(CHud::Layout().ammoX), SCREEN_SCALE_Y(73.0f), sPrint);
