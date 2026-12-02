@@ -17470,6 +17470,741 @@ CAR DENSITY
 [FEM_SMA]
 FLÜSSIGE ANIMATIONEN:
 
+[CVT_ERR]
+Kein Platz mehr auf der Festplatte. Bitte schaffen Sie Speicherplatz, bevor Sie fortfahren. ESC zum Abbrechen.
+
+[CVT_MSG]
+Texturen werden in optimales Format für Ihre Grafikkarte konvertiert
+
+[FEA_2SP]
+2 Boxen
+
+[FEA_3DH]
+AUDIO-HARDWARE:
+
+[FEA_4SP]
+Mehr als 2 Boxen
+
+[FEA_ADP]
+AUTOMATISCHE HARDWARE ERKENNUNG
+
+[FEA_DO]
+=
+
+[FEA_EAR]
+Kopfhörer
+
+[FEA_LE]
+<
+
+[FEA_MPB]
+MP3 LAUTSTÄRKE-BOOST:
+
+[FEA_NAH]
+KEINE AUDIO HARDWARE
+
+[FEA_NM3]
+KEINE MP3-DATEIEN GEFUNDEN
+
+[FEA_RI]
+>
+
+[FEA_SPK]
+BOXEN KONFIGURATION:
+
+[FEA_UP]
+;
+
+[FEB_SAV]
+Laden
+
+[FEC_360]
+XBOX 360 CONTROLLER
+
+[FEC_ANS]
+Aktion
+
+[FEC_BAC]
+Rückwärts
+
+[FEC_BSP]
+RÜCKT.
+
+[FEC_CCM]
+Kamera hinter Spieler zentrieren
+
+[FEC_CEN]
+Kamera zentrieren
+
+[FEC_CLK]
+CAPSLOCK
+
+[FEC_CMP]
+COMBO: L+R SEHEN
+
+[FEC_CMR]
+Blickwinkel ändern
+
+[FEC_CR3]
+Ducken (L3-Taste)
+
+[FEC_DBG]
+DEBUG-MENÜ
+
+[FEC_DLL]
+ENTF
+
+[FEC_DOT]
+NUM ,
+
+[FEC_DS2]
+DUALSHOCK 2
+
+[FEC_DS3]
+DUALSHOCK 3
+
+[FEC_DS4]
+DUALSHOCK 4
+
+[FEC_DWA]
+AB
+
+[FEC_EEX]
+Ein-/Aussteigen
+
+[FEC_END]
+ENDE
+
+[FEC_ERI]
+Fehler! Eine oder mehrere Aktionen haben keine Tastenbelegungen. Bitte alle Aktionen belegen.
+
+[FEC_ETR]
+ENT
+
+[FEC_FIR]
+Feuern
+
+[FEC_FNC]
+F~1~
+
+[FEC_FOR]
+Vorwärts
+
+[FEC_FRC]
+FREIE KAMERA:
+
+[FEC_FWS]
+NUM /
+
+[FEC_GSL]
+Kopfwippen zeigen:
+
+[FEC_HME]
+POS1
+
+[FEC_HND]
+Handbremse
+
+[FEC_HRN]
+Hupe
+
+[FEC_IBT]
+-
+
+[FEC_IRT]
+EINFG
+
+[FEC_IVV]
+MAUS VERTIKAL INVERTIEREN:
+
+[FEC_JBO]
+JOY ~1~
+
+[FEC_JDE]
+Joystick erkannt
+
+[FEC_JMP]
+Springen
+
+[FEC_JOD]
+JOYSTICK ERKENNEN
+
+[FEC_JPR]
+Drücke eine beliebige Taste auf dem Joystick der für das Spiel verwendet werden soll, und er wird ausgewählt.
+
+[FEC_LAL]
+LALT
+
+[FEC_LB3]
+Nach hinten schauen
+
+[FEC_LBA]
+Nach hinten sehen
+
+[FEC_LBC]
+"Nach links schauen" u. "Nach rechts schauen" gleichzeitig drücken.
+
+[FEC_LCT]
+LSTRG
+
+[FEC_LDN]
+First-Person nach unten schauen
+
+[FEC_LDU]
+Abw. sehen
+
+[FEC_LEF]
+Links
+
+[FEC_LKT]
+Ziel fixieren
+
+[FEC_LOL]
+Nach links sehen
+
+[FEC_LOR]
+Nach rechts sehen
+
+[FEC_LSF]
+LUMSCHALT
+
+[FEC_LUD]
+Aufw. sehen
+
+[FEC_LUN]
+Laden fehlgeschlagen. Datei beschädigt. Bitte löschen.
+
+[FEC_LUP]
+First-Person nach oben schauen
+
+[FEC_LWD]
+LWIN
+
+[FEC_MIN]
+NUM -
+
+[FEC_MOU]
+Maus-Einstellg.
+
+[FEC_MSH]
+MAUSEMPFINDLICHKEIT:
+
+[FEC_MSL]
+MAUSTASTE L
+
+[FEC_MSM]
+MAUSTASTE M
+
+[FEC_MSR]
+MAUSTASTE R
+
+[FEC_MWB]
+MAUSRAD ABW.
+
+[FEC_MWF]
+MAUSRAD AUFW.
+
+[FEC_MXO]
+MXB1
+
+[FEC_MXT]
+MXB2
+
+[FEC_NLK]
+NUMLOCK
+
+[FEC_NMN]
+NUM~1~
+
+[FEC_NSW]
+NINTENDO SWITCH CONTROLLER
+
+[FEC_NTR]
+Nächstes Ziel
+
+[FEC_NUS]
+NICHT VERWENDET
+
+[FEC_NWE]
+Nächste Waffe
+
+[FEC_OKK]
+OK
+
+[FEC_ONE]
+XBOX ONE CONTROLLER
+
+[FEC_ORR]
+oder
+
+[FEC_PGD]
+BILD AB
+
+[FEC_PGU]
+BILD AUF
+
+[FEC_PJP]
+Fußgänger springen
+
+[FEC_PLB]
+Nach hinten schauen
+
+[FEC_PLS]
+NUM +
+
+[FEC_PSB]
+UNTBR
+
+[FEC_PSP]
+Fußgänger sprinten
+
+[FEC_PTL]
+"Ziel fixieren" u. "Waffenauswahl links" gleichzeitig drücken.
+
+[FEC_PTR]
+"Ziel fixieren" u. "Waffenauswahl rechts" gleichzeitig drücken.
+
+[FEC_PTT]
+Vorheriges Ziel
+
+[FEC_PWE]
+Vorherige Waffe
+
+[FEC_QUE]
+???
+
+[FEC_R3]
+(R3-Taste)
+
+[FEC_RAD]
+Radio
+
+[FEC_RAL]
+RALT
+
+[FEC_RCT]
+RSTRG
+
+[FEC_RED]
+Steuerung ändern
+
+[FEC_RFA]
+RECHTS
+
+[FEC_RIG]
+Rechts
+
+[FEC_RSF]
+RUMSCHALT
+
+[FEC_RTN]
+RET
+
+[FEC_RWD]
+RWIN
+
+[FEC_SFT]
+UMSCHALT
+
+[FEC_SLC]
+Slot ist beschädigt
+
+[FEC_SLK]
+ROLLEN
+
+[FEC_SMS]
+Mauszeiger An/Aus
+
+[FEC_SPC]
+LEERT.
+
+[FEC_SPN]
+Sprinten
+
+[FEC_STR]
+NUM STERN
+
+[FEC_SUB]
+Spezialmission
+
+[FEC_SVU]
+Speichern fehlgeschlagen.
+
+[FEC_TAB]
+TAB
+
+[FEC_TDO]
+Debug-Kamera Aus
+
+[FEC_TFD]
+Geschütz + nach vorne neigen
+
+[FEC_TFL]
+Links sehen + Geschütz L
+
+[FEC_TFR]
+Rechts sehen + Geschütz R
+
+[FEC_TFU]
+Geschütz + nach hinten neigen
+
+[FEC_TGD]
+Mit Pad zwischen Spiel- u. Debug-Modus wechseln
+
+[FEC_TLF]
+Ein Ziel nach links
+
+[FEC_TRG]
+Ein Ziel nach rechts
+
+[FEC_TSS]
+Screenshot
+
+[FEC_TYP]
+GAMEPAD-TYP
+
+[FEC_UNB]
+NICHT BEL.
+
+[FEC_UPA]
+AUF
+
+[FEC_WRC]
+WINKLICK
+
+[FEC_ZIN]
+Heranzoomen
+
+[FEC_ZOT]
+Hinauszoomen
+
+[FEDSAS3]
+- AUSWAHL ÄNDERN
+
+[FEDS_SB]
+/-Taste - AUSWAHL "-Taste - ZURÜCK
+
+[FEDS_SE]
+/-Taste - AUSWAHL
+
+[FED_AAS]
+KANTENGLÄTTUNG:
+
+[FED_CLF]
+FARBFILTER:
+
+[FED_FLS]
+VOLLBILD
+
+[FED_LFL]
+Spiel konnte nicht geladen werden. Das Spiel wird neu gestartet.
+
+[FED_LWR]
+ 
+
+[FED_MBL]
+BEWEGUNGSUNSCHÄRFE:
+
+[FED_MOB]
+MOBIL
+
+[FED_PS2]
+PS2
+
+[FED_PSP]
+PSP
+
+[FED_RES]
+BILDSCHIRMAUFLSG.:
+
+[FED_RGL]
+GLÄNZENDE STRAßEN:
+
+[FED_VPL]
+FAHRZEUG-PIPELINE:
+
+[FED_WLM]
+WELT LIGHTMAPS:
+
+[FED_WND]
+FENSTERMODUS
+
+[FED_WPL]
+WELT-PIPELINE:
+
+[FEFD_WR]
+Formatiere Memory Card (PS2) in MEMORY CARD-Steckplatz 1. Bitte die Memory Card (PS2) nicht entfernen, kein Reset vornehmen und die Konsole nicht ausschalten.
+
+[FEH_MPH]
+MAUS, CURSOR ZUM BEWEGEN - BILD AUFW., BILD ABW., MAUSRAD ZUM ZOOMEN, L - LEGENDE
+
+[FEH_NA]
+OPTION NICHT VERFÜGBAR
+
+[FEH_SSA]
+CURSOR ZUM BEWEGEN - S UM ZU SPEICHERN
+
+[FEL_JAP]
+JAPANISCH
+
+[FEL_POL]
+POLNISCH
+
+[FEL_RUS]
+RUSSISCH
+
+[FEM_120]
+120
+
+[FEM_144]
+144
+
+[FEM_165]
+165
+
+[FEM_240]
+240
+
+[FEM_2PR]
+PS2-ALPHATEST:
+
+[FEM_30]
+30
+
+[FEM_60]
+60
+
+[FEM_75]
+75
+
+[FEM_90]
+90
+
+[FEM_CSB]
+CUTSCENE BALKEN:
+
+[FEM_EHU]
+HUD ERWEITERN:
+
+[FEM_FNT]
+SCHWACH
+
+[FEM_FRM]
+FRAME LIMITER:
+
+[FEM_HIG]
+HOCH
+
+[FEM_ISL]
+KARTENSPEICHERNUTZUNG:
+
+[FEM_LOD]
+DISTANZ-DARSTELLG.:
+
+[FEM_LOW]
+NIEDRIG
+
+[FEM_MED]
+MITTEL
+
+[FEM_MM]
+HAUPTMENÜ
+
+[FEM_MOB]
+MOBIL
+
+[FEM_NRM]
+NORMAL
+
+[FEM_SCF]
+BILDSCHIRMFORMAT:
+
+[FEM_SIM]
+SIMPEL
+
+[FEM_STR]
+STARK
+
+[FEM_VSC]
+FRAME SYNC:
+
+[FEP_OPT]
+Optionen
+
+[FEP_QUI]
+Spiel beenden
+
+[FEP_RES]
+Fortsetzen
+
+[FEP_SAV]
+SPIEL LADEN
+
+[FEP_STG]
+Spiel starten
+
+[FEQ_SRE]
+Wirklich beenden? Alle Daten seit dem letzten Speichern werden verlorengehen. Weiter?
+
+[FEQ_SRW]
+Spiel wirklich beenden?
+
+[FERRY]
+Fähre
+
+[FEST_BB]
+Schnelle Autos, Schnelles Geld:
+
+[FEST_H1]
+Im Dschungel der Diablos
+
+[FEST_H2]
+Mafia-Massaker
+
+[FEST_H3]
+Der Casino-Coup
+
+[FEST_H4]
+Rock'n'Roll mit Rumpo
+
+[FESZ_FM]
+Memory Card (PS2) in MEMORY CARD-Steckplatz 1 ist nicht formatiert. Soll die Memory Card (PS2) in MEMORY CARD-Steckplatz 1 formatiert werden?
+
+[FESZ_OW]
+Daten werden überschrieben. Bitte die Memory Card (PS2) in MEMORY CARD-Steckplatz 1 nicht entfernen, kein Reset vornehmen und die Konsole nicht ausschalten.
+
+[FESZ_QF]
+Soll die Memory Card (PS2) in MEMORY CARD-Steckplatz 1 wirklich formatiert werden?
+
+[FESZ_RM]
+WIEDERHOLEN?
+
+[FESZ_SR]
+Speicherung fehlgeschlagen! Bitte Memory Card (PS2) in MEMORY CARD-Steckplatz 1 überprüfen und noch einmal versuchen.
+
+[FES_AFO]
+Diese Memory Card (PS2) ist bereits formatiert.
+
+[FES_CHE]
+Achtung! Ein oder mehrere Cheats sind aktiviert, dies kann sich auf die Speicherung auswirken. Es wird empfohlen, dieses Spiel nicht zu speichern.
+
+[FES_CMI]
+LETZTE ERFÜLLTE MISSION
+
+[FES_DAT]
+DATUM
+
+[FES_GME]
+Fehler beim Lesen der Memory Card (PS2) in MEMORY CARD-Steckplatz 1! Bitte überprüfen und noch einmal versuchen.
+
+[FES_ISF]
+NICHT VORHANDEN
+
+[FES_LCG]
+Spiel laden und weiterspielen?
+
+[FES_SAG]
+VORHANDEN
+
+[FES_SET]
+Skin verwenden
+
+[FES_SKN]
+SKIN-NAME
+
+[FET_AGS]
+KONTROLLEREINSTELLUNGEN
+
+[FET_APP]
+ÜBERNEHMEN
+
+[FET_CCR]
+IN FAHRZEUG
+
+[FET_CFT]
+ZU FUSS
+
+[FET_CIG]
+RÜCKT. ZUM LÖSCHEN - LMT,RETURN ZUM ÄNDERN
+
+[FET_CTI]
+Classic-Steuerung
+
+[FET_CTL]
+CONTROLLER-SETUP
+
+[FET_DAM]
+DYNAMISCHE AKUSTIK:
+
+[FET_DEF]
+Standard wiederherst.
+
+[FET_DSN]
+Standard-Player Skin.bmp
+
+[FET_EIG]
+KANN DIESER AKTION KEINE STEUERUNG ZUWEISEN
+
+[FET_GFX]
+GRAFIK-SETUP
+
+[FET_HRD]
+STANDARDEINSTLLG. WIEDERHERGESTELLT
+
+[FET_MIG]
+LINKS,RECHTS,MAUSRAD ZUR EINSTLLG.
+
+[FET_MST]
+MAUSSTEUERUNG:
+
+[FET_OPT]
+OPTIONEN
+
+[FET_PAU]
+PAUSENMENÜ
+
+[FET_PS]
+SPIELER-SKIN SETUP
+
+[FET_QG]
+SPIEL BEENDEN
+
+[FET_RIG]
+WÄHLEN SIE EINE NEUE TASTENBELEGUNG FÜR DIESE AKTION
+
+[FET_RSC]
+HARDWARE NICHT VERFÜGBAR - ORIGINAL-EINSTELLG. WIEDERHERGESTELLT
+
+[FET_RSO]
+ORIGINAL-EINSTELLG. WIEDERHERGESTELLT
+
+[FET_STI]
+Standard-Steuerung
+
+[FET_STS]
+STATISTIKEN GESPEICHERT IN 'STATS.HTML' + 'STATS.TXT'
+
+[NO_PCCD]
+Bitte legen Sie die GTA Liberty City Stories Disk ein, oder drücken Sie ESC zum Abbrechen
+
+[REPLAY]
+WIEDERHOLUNG
+
+[WIN_95]
+GTA LCS läuft nicht unter Windows 95
+
+[WIN_DX]
+GTA LCS benötigt mind. DirectX Version 8.1
+
+[WIN_TTL]
+GTA LCS
+
+[WIN_VDM]
+Nicht genug verfügbarer Grafikspeicher für GTA Liberty City Stories vorhanden
+
+[FEM_AUT]
+AUTO
+
 [DUMMY]
 THIS LABEL NEEDS TO BE HERE !!!
 AS THE LAST LABEL DOES NOT GET COMPILED

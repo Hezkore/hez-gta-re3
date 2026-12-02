@@ -17125,6 +17125,774 @@ CAR DENSITY
 [FEM_SMA]
 ANIMATIONS FLUIDES:
 
+[CVT_ERR]
+Espace disque épuisé. Libérez de la mémoire sur votre disque dur pour continuer. Appuyez sur ECHAP pour annuler.
+
+[CVT_MSG]
+Conversion des textures vers un format optimal pour votre carte graphique
+
+[FEA_2SP]
+2 haut-parleurs
+
+[FEA_3DH]
+CONFIG. CARTE-SON:
+
+[FEA_4SP]
+Plus de 2 haut-parleurs
+
+[FEA_ADP]
+AUTODETECT MATERIEL
+
+[FEA_DO]
+=
+
+[FEA_EAR]
+Casque
+
+[FEA_LE]
+<
+
+[FEA_MPB]
+VOLUME MP3 A FOND:
+
+[FEA_NAH]
+PAS DE MATERIEL AUDIO
+
+[FEA_NM3]
+AUCUN FICHIER MP3 TROUVE
+
+[FEA_RI]
+>
+
+[FEA_SPK]
+CONFIG. HAUT-PARLEURS:
+
+[FEA_UP]
+;
+
+[FEB_SAV]
+Charger
+
+[FEC_360]
+MANETTE XBOX 360
+
+[FEC_ANS]
+Action
+
+[FEC_BAC]
+Arrière
+
+[FEC_BSP]
+RET. ARR.
+
+[FEC_CCM]
+Centrer caméra derrière joueur
+
+[FEC_CEN]
+Centrer caméra
+
+[FEC_CLK]
+VERR MAJ
+
+[FEC_CMP]
+COMBO: REGARDER G+D
+
+[FEC_CMR]
+Changer caméra
+
+[FEC_CR3]
+S'accroupir (touche L3)
+
+[FEC_DBG]
+MENU DEBUG
+
+[FEC_DLL]
+SUPPR
+
+[FEC_DOT]
+PAV.NUM .
+
+[FEC_DS2]
+DUALSHOCK 2
+
+[FEC_DS3]
+DUALSHOCK 3
+
+[FEC_DS4]
+DUALSHOCK 4
+
+[FEC_DWA]
+BAS
+
+[FEC_EEX]
+Entrer+sortir
+
+[FEC_END]
+FIN
+
+[FEC_ERI]
+Erreur ! Une ou plusieurs actions ne sont pas assignées à une touche ou à un bouton. Vérifier que toutes les actions sont bien assignées.
+
+[FEC_ETR]
+ENTR
+
+[FEC_FIR]
+Tirer
+
+[FEC_FNC]
+F~1~
+
+[FEC_FOR]
+Avant
+
+[FEC_FRC]
+CAMERA LIBRE:
+
+[FEC_FWS]
+PAV.NUM /
+
+[FEC_GSL]
+Balancement de la tête:
+
+[FEC_HME]
+ORIG
+
+[FEC_HND]
+Frein à main
+
+[FEC_HRN]
+Klaxon
+
+[FEC_IBT]
+-
+
+[FEC_IRT]
+INSER
+
+[FEC_IVV]
+INVERSER SOURIS VERTIC.:
+
+[FEC_JBO]
+JOY ~1~
+
+[FEC_JDE]
+Joystick détecté
+
+[FEC_JMP]
+Sauter
+
+[FEC_JOD]
+Détecter le joystick
+
+[FEC_JPR]
+Appuyez sur une touche du joystick à utiliser dans le jeu pour le sélectionner.
+
+[FEC_LAL]
+ALT G
+
+[FEC_LB3]
+Regarder derrière
+
+[FEC_LBA]
+Regarder derrière
+
+[FEC_LBC]
+Utiliser regarder gauche avec regarder droite
+
+[FEC_LCT]
+CTRL G
+
+[FEC_LDN]
+Regarder en bas en vue subjective
+
+[FEC_LDU]
+Regarder en bas
+
+[FEC_LEF]
+Gauche
+
+[FEC_LKT]
+Verrouiller cible
+
+[FEC_LOL]
+Regarder à gauche
+
+[FEC_LOR]
+Regarder à droite
+
+[FEC_LSF]
+MAJ. G
+
+[FEC_LUD]
+Regarder en haut
+
+[FEC_LUN]
+Erreur lors du chargement. Fichier corrompu, veuillez le supprimer.
+
+[FEC_LUP]
+Regarder en haut en vue subjective
+
+[FEC_LWD]
+WIN G
+
+[FEC_MIN]
+PAV.NUM -
+
+[FEC_MOU]
+Paramètres souris
+
+[FEC_MSH]
+SENSIBILITE SOURIS:
+
+[FEC_MSL]
+BGS
+
+[FEC_MSM]
+BMS
+
+[FEC_MSR]
+BDS
+
+[FEC_MWB]
+MOLETTE BAS
+
+[FEC_MWF]
+MOLETTE HAUT
+
+[FEC_MXO]
+MXB1
+
+[FEC_MXT]
+MXB2
+
+[FEC_NLK]
+VERR NUM
+
+[FEC_NMN]
+PAV.NUM~1~
+
+[FEC_NSW]
+MANETTE NINTENDO SWITCH
+
+[FEC_NTR]
+Cible suivante
+
+[FEC_NUS]
+NON UTILISE
+
+[FEC_NWE]
+Arme suivante
+
+[FEC_OKK]
+O.K.
+
+[FEC_ONE]
+MANETTE XBOX ONE
+
+[FEC_ORR]
+ou
+
+[FEC_PGD]
+PAGE BAS
+
+[FEC_PGU]
+PAGE HAUT
+
+[FEC_PJP]
+Saut à pied
+
+[FEC_PLB]
+Vue arrière
+
+[FEC_PLS]
+PAV.NUM +
+
+[FEC_PSB]
+PAUSE
+
+[FEC_PSP]
+Sprint à pied
+
+[FEC_PTL]
+Utiliser verrouillage de cible avec commande de tir gauche
+
+[FEC_PTR]
+Utiliser verrouillage de cible avec commande de tir droite
+
+[FEC_PTT]
+Cible précédente
+
+[FEC_PWE]
+Arme précédente
+
+[FEC_QUE]
+???
+
+[FEC_R3]
+(touche R3)
+
+[FEC_RAD]
+Radio
+
+[FEC_RAL]
+ALT D
+
+[FEC_RCT]
+CTRL D
+
+[FEC_RED]
+Réassigner commandes
+
+[FEC_RFA]
+DROITE
+
+[FEC_RIG]
+Droite
+
+[FEC_RSF]
+MAJ. D
+
+[FEC_RTN]
+RETOUR
+
+[FEC_RWD]
+WIN D
+
+[FEC_SFT]
+MAJ
+
+[FEC_SLC]
+Emplacement corrompu
+
+[FEC_SLK]
+ARRET DEFIL
+
+[FEC_SMS]
+Afficher/Masquer curseur
+
+[FEC_SPC]
+ESP
+
+[FEC_SPN]
+Courir
+
+[FEC_STR]
+ETOILE PAV.NUM.
+
+[FEC_SUB]
+Sous-mission
+
+[FEC_SVU]
+Erreur lors de la sauvegarde
+
+[FEC_TAB]
+TAB
+
+[FEC_TDO]
+Désactiver caméra debug
+
+[FEC_TFD]
+Tourelle + Orienter bas
+
+[FEC_TFL]
+Regard gauche+tourelle G
+
+[FEC_TFR]
+Regard droite+tourelle D
+
+[FEC_TFU]
+Tourelle + Orienter haut
+
+[FEC_TGD]
+Alterner manette jeu/debug
+
+[FEC_TLF]
+Cible suivante Gauche
+
+[FEC_TRG]
+Cible suivante Droite
+
+[FEC_TSS]
+Faire une capture d'écran
+
+[FEC_TYP]
+TYPE DE MANETTE
+
+[FEC_UNB]
+NON LIE
+
+[FEC_UPA]
+HAUT
+
+[FEC_WRC]
+CLIC WIN
+
+[FEC_ZIN]
+Zoom avant
+
+[FEC_ZOT]
+Zoom arrière
+
+[FEDSAS3]
+- CHANGER SELECTION
+
+[FEDS_SB]
+Touche / - SELECTIONNER Touche " - RETOUR
+
+[FEDS_SE]
+Touche / - SELECTIONNER
+
+[FED_AAS]
+ANTICRENELAGE:
+
+[FED_CLF]
+FILTRE DE COULEUR:
+
+[FED_DBG]
+Menu Debug
+
+[FED_DFL]
+CTheScripts::DbgFlag
+
+[FED_DLS]
+Lumière blanche de debug allumée
+
+[FED_FLS]
+PLEIN ECRAN
+
+[FED_LFL]
+Echec du chargement de la sauvegarde. La partie va être relancée.
+
+[FED_LWR]
+ 
+
+[FED_MBL]
+FLOU DE MOUVEMENT:
+
+[FED_MOB]
+MOBILE
+
+[FED_PS2]
+PS2
+
+[FED_PSP]
+PSP
+
+[FED_RES]
+RESOLUTION ECRAN:
+
+[FED_RGL]
+BRILLANCE DES ROUTES:
+
+[FED_RID]
+Recharger IDE
+
+[FED_SCP]
+gb Indique les polys de collision
+
+[FED_TRA]
+REMANENCES:
+
+[FED_VPL]
+PIPELINE VEHICULES:
+
+[FED_WLM]
+LIGHTMAPS DU DECOR:
+
+[FED_WND]
+FENETRE
+
+[FED_WPL]
+PIPELINE DECOR:
+
+[FEFD_WR]
+Formatage de la memory card (PS2) dans la fente pour MEMORY CARD 1. Ne pas retirer la memory card (PS2), ni réinitialiser ou éteindre la console.
+
+[FEH_MPH]
+SOURIS, CURSEURS POUR SE DEPLACER - PAGE HAUT, PAGE BAS, MOLETTE POUR ZOOMER, L - LEGENDE
+
+[FEH_NA]
+OPTION NON DISPONIBLE
+
+[FEH_SSA]
+CURSEURS POUR SE DEPLACER - S POUR SAUVEGARDER LE FICHIER
+
+[FEL_JAP]
+JAPONAIS
+
+[FEL_POL]
+POLONAIS
+
+[FEL_RUS]
+RUSSE
+
+[FEM_120]
+120
+
+[FEM_144]
+144
+
+[FEM_165]
+165
+
+[FEM_240]
+240
+
+[FEM_2PR]
+TEST ALPHA PS2:
+
+[FEM_30]
+30
+
+[FEM_60]
+60
+
+[FEM_75]
+75
+
+[FEM_90]
+90
+
+[FEM_CSB]
+BANDES CINEMATIQUES:
+
+[FEM_EHU]
+ETENDRE LE HUD:
+
+[FEM_FNT]
+FAIBLE
+
+[FEM_FRM]
+RESTRICTION VIDEO:
+
+[FEM_HIG]
+ELEVE
+
+[FEM_ISL]
+MEMOIRE DE LA CARTE:
+
+[FEM_LOD]
+DISTANCE MODELES:
+
+[FEM_LOW]
+BAS
+
+[FEM_MED]
+MOYEN
+
+[FEM_MM]
+MENU PRINCIPAL
+
+[FEM_MOB]
+MOBILE
+
+[FEM_NON]
+AUCUN
+
+[FEM_NRM]
+NORMAL
+
+[FEM_SCF]
+FORMAT D'ECRAN:
+
+[FEM_SIM]
+SIMPLE
+
+[FEM_STR]
+FORT
+
+[FEM_VSC]
+SYNCHRO VIDEO:
+
+[FEP_OPT]
+Options
+
+[FEP_QUI]
+Quitter partie
+
+[FEP_RES]
+Reprendre
+
+[FEP_SAV]
+CHARGER PARTIE
+
+[FEP_STG]
+Commencer partie
+
+[FEQ_SRE]
+Etes-vous sûr de vouloir quitter ? Votre progression depuis la dernière sauvegarde sera perdue. Continuer ?
+
+[FEQ_SRW]
+Etes-vous sûr de vouloir quitter la partie ?
+
+[FERRY]
+Ferry
+
+[FEST_BB]
+Les fous du volant :
+
+[FEST_H1]
+Destruction de Diablo
+
+[FEST_H2]
+Massacre de la Mafia
+
+[FEST_H3]
+Le désastre du casino
+
+[FEST_H4]
+Le destructeur de Rumpo
+
+[FESZ_FM]
+La memory card (PS2) dans la fente pour MEMORY CARD 1 n'est pas formatée. Veux-tu la formater?
+
+[FESZ_OW]
+Ecrasement en cours. Ne pas retirer la memory card (PS2) de la fente pour MEMORY CARD 1, ni réinitialiser ou éteindre la console.
+
+[FESZ_QF]
+Veux-tu vraiment formater la memory card (PS2) de la fente pour MEMORY CARD 1?
+
+[FESZ_RM]
+REESSAYER?
+
+[FESZ_SR]
+Echec de la sauvegarde! Vérifie la memory card (PS2) dans la fente pour MEMORY CARD 1 et réessaie.
+
+[FES_AFO]
+Cette memory card (PS2) est déjà formatée.
+
+[FES_CHE]
+Attention! Un ou plusieurs codes ont été activés, ce qui peut affecter votre fichier de sauvegarde. Sauvegarde déconseillée.
+
+[FES_CMI]
+DERNIERE MISSION REUSSIE
+
+[FES_DAT]
+DATE
+
+[FES_GME]
+Erreur de lecture sur la memory card (PS2) de la fente pour MEMORY CARD 1. Vérifie-la et réessaie.
+
+[FES_ISF]
+ABSENT
+
+[FES_LCG]
+Charger la partie et continuer à jouer?
+
+[FES_SAG]
+EXISTANT
+
+[FES_SET]
+Utiliser Skin
+
+[FES_SKN]
+NOM DU SKIN
+
+[FET_AGS]
+Paramètres manette
+
+[FET_APP]
+APPLIQUER
+
+[FET_CCR]
+EN VOITURE
+
+[FET_CFT]
+A PIED
+
+[FET_CIG]
+RETOUR ARRIERE POUR EFFACER - BGS, RETOUR POUR CHANGER
+
+[FET_CTI]
+Commandes classiques
+
+[FET_CTL]
+CONFIG. PERIPHERIQUE
+
+[FET_DAM]
+MODELAGE ACCOUST. DYNAMIQUE:
+
+[FET_DEF]
+Par défaut
+
+[FET_DSN]
+Skin joueur par defaut.bmp
+
+[FET_EIG]
+IMPOSSIBLE DE PARAMETRER UNE TOUCHE POUR CETTE ACTION
+
+[FET_GFX]
+Graphismes
+
+[FET_HRD]
+PARAMETRES PAR DEFAUT RETABLIS
+
+[FET_MIG]
+GAUCHE, DROITE, MOLETTE SOURIS POUR REGLER
+
+[FET_MST]
+DIRECTION CONTROLEE PAR LA SOURIS:
+
+[FET_OPT]
+OPTIONS
+
+[FET_PAU]
+MENU PAUSE
+
+[FET_PS]
+Config. skin joueur
+
+[FET_QG]
+QUITTER PARTIE
+
+[FET_RIG]
+CHOISIR UNE AUTRE COMMANDE POUR CETTE ACTION
+
+[FET_RSC]
+MATERIEL INDISPONIBLE - PARAMETRE D'ORIGINE RETABLI
+
+[FET_RSO]
+PARAMETRE D'ORIGINE RETABLI
+
+[FET_STI]
+Commandes standard
+
+[FET_STS]
+STATS SAUVEGARDEES DANS 'STATS.HTML' + 'STATS.TXT'
+
+[LG_31]
+Station de radio VCPR
+
+[LG_36]
+Sun Yard
+
+[NO_PCCD]
+Insérer le disque de GTA Liberty City Stories ou appuyer sur ECHAP pour annuler
+
+[REPLAY]
+REPLAY
+
+[ST_FASH]
+Budget fringues
+
+[ST_STOR]
+Magasins liquidés
+
+[WIN_95]
+Grand Theft Auto LCS n'est pas compatible WINDOWS 95
+
+[WIN_DX]
+Grand Theft Auto LCS requiert la version 8.1 de DirectX minimum.
+
+[WIN_TTL]
+Grand Theft Auto LCS
+
+[WIN_VDM]
+Grand Theft Auto LCS ne dispose pas de suffisamment de mémoire graphique.
+
+[FEM_AUT]
+AUTO
+
 [DUMMY]
 THIS LABEL NEEDS TO BE HERE !!!
 AS THE LAST LABEL DOES NOT GET COMPILED

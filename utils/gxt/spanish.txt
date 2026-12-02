@@ -17858,6 +17858,390 @@ Iniciar nueva partida
 [FEM_SMA]
 ANIMACIONES SUAVES:
 
+[CVT_ERR]
+Te has quedado sin espacio en el disco duro. Por favor, antes de seguir consigue algo de espacio en tu disco duro. Pulsa ESC para cancelar.
+
+[CVT_MSG]
+Convertir texturas a un formato óptimo para tu tarjeta de vídeo
+
+[FEA_DO]
+=
+
+[FEA_LE]
+<
+
+[FEA_NAH]
+NO HAY HARDWARE DE AUDIO
+
+[FEA_RI]
+>
+
+[FEA_UP]
+;
+
+[FEB_SAV]
+Cargar
+
+[FEC_360]
+MANDO DE XBOX 360
+
+[FEC_BSP]
+RETROCESO
+
+[FEC_CCM]
+Centrar cámara detrás del jugador
+
+[FEC_CR3]
+Agacharse (Botón L3)
+
+[FEC_DBG]
+MENÚ DEBUG
+
+[FEC_DS2]
+DUALSHOCK 2
+
+[FEC_DS3]
+DUALSHOCK 3
+
+[FEC_DS4]
+DUALSHOCK 4
+
+[FEC_END]
+FIN
+
+[FEC_FNC]
+F~1~
+
+[FEC_FWS]
+NUM. /
+
+[FEC_GSL]
+Balanceo de cabeza:
+
+[FEC_JBO]
+JOY ~1~
+
+[FEC_JDE]
+Joystick detectado
+
+[FEC_JOD]
+DETECTAR JOYSTICK
+
+[FEC_JPR]
+Pulsa cualquier botón del joystick que quieras usar con el juego para seleccionarlo.
+
+[FEC_LAL]
+ALT I
+
+[FEC_LB3]
+Mirar detrás
+
+[FEC_LBC]
+Usar Mirar a izq. con Mirar a la dcha.
+
+[FEC_LDN]
+Mirar abj. en primera persona
+
+[FEC_LKT]
+Bloquear objetivo
+
+[FEC_LUN]
+Error al cargar. Archivo dañado, por favor bórralo.
+
+[FEC_LUP]
+Mirar arr. en primera persona
+
+[FEC_LWD]
+WIN I
+
+[FEC_MIN]
+NUM. -
+
+[FEC_MOU]
+Configuración del ratón
+
+[FEC_MXO]
+MXB1
+
+[FEC_MXT]
+MXB2
+
+[FEC_NLK]
+BLOQ NUM
+
+[FEC_NSW]
+MANDO DE NINTENDO SWITCH
+
+[FEC_OKK]
+Aceptar
+
+[FEC_ONE]
+MANDO DE XBOX ONE
+
+[FEC_ORR]
+o
+
+[FEC_PJP]
+Salto Peatón
+
+[FEC_PLB]
+Mirar hacia atrás.
+
+[FEC_PSB]
+PAUSA INTER
+
+[FEC_PSP]
+Sprint Peatón
+
+[FEC_PTL]
+Usar Bloquear objetivo al cambiar arma a izq.
+
+[FEC_PTR]
+Usar Bloquear objetivo al cambiar arma a dcha.
+
+[FEC_R3]
+(botón R3)
+
+[FEC_RAL]
+ALT D
+
+[FEC_RWD]
+WIN D
+
+[FEC_SFT]
+MAYÚS
+
+[FEC_SLC]
+Ranura dañada
+
+[FEC_SLK]
+BLOQ DESPL
+
+[FEC_SMS]
+Mostrar puntero del ratón
+
+[FEC_STR]
+NUM. *
+
+[FEC_SVU]
+Error al guardar.
+
+[FEC_TDO]
+Desactivar cámara de depuración
+
+[FEC_TGD]
+Cambiar mando de juego/depuración
+
+[FEC_TLF]
+Siguiente objetivo a la izq.
+
+[FEC_TRG]
+Siguiente objetivo a la dcha.
+
+[FEC_TSS]
+Capturar pantalla
+
+[FEC_TYP]
+TIPO DE MANDO
+
+[FEC_WRC]
+APMENÚ
+
+[FEDSAS3]
+- CAMBIAR SELECCIÓN
+
+[FEDS_SB]
+Botón / - ELEGIR Botón " - VOLVER
+
+[FEDS_SE]
+Botón / - ELEGIR
+
+[FED_LFL]
+Error al cargar la partida. El juego se reiniciará.
+
+[FED_LWR]
+ 
+
+[FED_MOB]
+MÓVIL
+
+[FED_PS2]
+PS2
+
+[FED_PSP]
+PSP
+
+[FED_RGL]
+BRILLO DE CARRETERAS:
+
+[FED_VPL]
+RENDERIZADO DE VEHÍCULOS:
+
+[FED_WLM]
+MAPAS DE LUZ DEL MUNDO:
+
+[FED_WPL]
+RENDERIZADO DEL MUNDO:
+
+[FEFD_WR]
+Formateando la Memory Card (PS2) de la ranura de MEMORY CARD 1. No extraigas la Memory Card (PS2), ni reinicies o apagues la consola.
+
+[FEH_NA]
+OPCIÓN NO DISPONIBLE
+
+[FEH_SSA]
+CURSORES PARA MOVERSE - S PARA GUARDAR EN UN ARCHIVO
+
+[FEL_JAP]
+JAPONÉS
+
+[FEL_POL]
+POLACO
+
+[FEL_RUS]
+RUSO
+
+[FEM_120]
+120
+
+[FEM_144]
+144
+
+[FEM_165]
+165
+
+[FEM_240]
+240
+
+[FEM_30]
+30
+
+[FEM_60]
+60
+
+[FEM_75]
+75
+
+[FEM_90]
+90
+
+[FEM_CAR]
+DENSIDAD DE COCHES
+
+[FEM_EHU]
+EXTENDER HUD:
+
+[FEM_FNT]
+LEVE
+
+[FEM_HIG]
+ALTO
+
+[FEM_ISL]
+USO DE MEMORIA:
+
+[FEM_LOW]
+BAJO
+
+[FEM_MED]
+MEDIO
+
+[FEM_PED]
+DENSIDAD DE PEATONES
+
+[FEM_STR]
+FUERTE
+
+[FEP_SAV]
+CARGAR PARTIDA
+
+[FERRY]
+Ferry
+
+[FEST_BB]
+Bling-bling Scramble:
+
+[FEST_H1]
+Destrucción Diablo
+
+[FEST_H2]
+Masacre de la mafia
+
+[FEST_H3]
+Casino Calamity
+
+[FEST_H4]
+Rumpo Wrecker
+
+[FESZ_FM]
+La Memory Card (PS2) de la ranura de MEMORY CARD 1 no tiene formato. ¿Deseas formatear la Memory Card (PS2)?
+
+[FESZ_OW]
+Sobrescribiendo datos. No extraigas la Memory Card (PS2) de la ranura de MEMORY CARD 1, ni reinicies o apagues la consola.
+
+[FESZ_QF]
+¿Seguro que quieres formatear la Memory Card (PS2) de la ranura de MEMORY CARD 1?
+
+[FESZ_RM]
+¿REINTENTAR?
+
+[FESZ_SR]
+¡Error al guardar! Comprueba la Memory Card (PS2) de la ranura de MEMORY CARD 1 e inténtalo de nuevo.
+
+[FES_AFO]
+Esta Memory Card (PS2) ya está formateada.
+
+[FES_CHE]
+¡Atención! Se han activado uno o más trucos, esto puede afectar a tus partidas guardadas. Te recomendamos no guardar esta partida.
+
+[FES_CMI]
+ÚLTIMA MISIÓN SUPERADA
+
+[FES_GME]
+Fallo al leer la Memory Card (PS2) de la ranura de MEMORY CARD 1. Compruébala e inténtalo de nuevo.
+
+[FES_ISF]
+NO PRESENTE
+
+[FES_LCG]
+¿Cargar la partida y continuar jugando?
+
+[FES_SAG]
+PRESENTE
+
+[FET_AGS]
+AJUSTES DE MANDO
+
+[FET_GFX]
+CONFIGURACIÓN DE GRÁFICOS
+
+[FET_RSO]
+RESTAURADO AJUSTE ORIGINAL
+
+[FET_STS]
+ESTADÍSTICAS GUARDADAS EN 'STATS.HTML' + 'STATS.TXT'
+
+[NO_PCCD]
+Por favor, introduce tu CD de GTA Liberty City Stories o pulsa ESC para cancelar
+
+[REPLAY]
+REPETICIÓN
+
+[WIN_95]
+Grand Theft Auto LCS no se puede ejecutar bajo W95
+
+[WIN_DX]
+Grand Theft Auto LCS necesita al menos la versión 8.1 de DirectX
+
+[WIN_TTL]
+Grand Theft Auto LCS
+
+[WIN_VDM]
+Grand Theft Auto LCS no pudo encontrar suficiente memoria de vídeo disponible
+
+[FEM_AUT]
+AUTO
+
 [DUMMY]
 THIS LABEL NEEDS TO BE HERE !!!
 AS THE LAST LABEL DOES NOT GET COMPILED
