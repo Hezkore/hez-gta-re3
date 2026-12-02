@@ -17195,7 +17195,7 @@ Centrer caméra
 VERR MAJ
 
 [FEC_CMP]
-COMBO: REGARDER G+D
+COMBO : REGARDER G+D
 
 [FEC_CMR]
 Changer caméra
@@ -17204,7 +17204,7 @@ Changer caméra
 S'accroupir (touche L3)
 
 [FEC_DBG]
-MENU DEBUG
+Menu Debug
 
 [FEC_DLL]
 SUPPR
@@ -17498,7 +17498,7 @@ Tourelle + Orienter bas
 Regard gauche+tourelle G
 
 [FEC_TFR]
-Regard droite+tourelle D
+Regarde droite+tourelle D
 
 [FEC_TFU]
 Tourelle + Orienter haut
@@ -17591,7 +17591,7 @@ Recharger IDE
 gb Indique les polys de collision
 
 [FED_TRA]
-REMANENCES:
+Rémanences :
 
 [FED_VPL]
 PIPELINE VEHICULES:
@@ -17753,7 +17753,7 @@ Ecrasement en cours. Ne pas retirer la memory card (PS2) de la fente pour MEMORY
 Veux-tu vraiment formater la memory card (PS2) de la fente pour MEMORY CARD 1?
 
 [FESZ_RM]
-REESSAYER?
+REJOUER?
 
 [FESZ_SR]
 Echec de la sauvegarde! Vérifie la memory card (PS2) dans la fente pour MEMORY CARD 1 et réessaie.
@@ -17840,7 +17840,7 @@ OPTIONS
 MENU PAUSE
 
 [FET_PS]
-Config. skin joueur
+CONFIG. JOUEURS
 
 [FET_QG]
 QUITTER PARTIE
@@ -17870,7 +17870,7 @@ Sun Yard
 Insérer le disque de GTA Liberty City Stories ou appuyer sur ECHAP pour annuler
 
 [REPLAY]
-REPLAY
+RALENTI
 
 [ST_FASH]
 Budget fringues

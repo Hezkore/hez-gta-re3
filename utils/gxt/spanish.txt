@@ -18021,7 +18021,7 @@ BLOQ DESPL
 Mostrar puntero del ratón
 
 [FEC_STR]
-NUM. *
+NUM. INICIO
 
 [FEC_SVU]
 Error al guardar.
@@ -18162,7 +18162,7 @@ Ferry
 Bling-bling Scramble:
 
 [FEST_H1]
-Destrucción Diablo
+Destrucción de los Diablos
 
 [FEST_H2]
 Masacre de la mafia

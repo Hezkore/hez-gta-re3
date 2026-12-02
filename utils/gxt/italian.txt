@@ -17552,7 +17552,7 @@ Cambia visuale
 Abbassarsi (tasto L3)
 
 [FEC_DBG]
-MENU DEBUG
+Menu debug
 
 [FEC_DLL]
 CANC
@@ -17579,7 +17579,7 @@ Entra o esci
 FINE
 
 [FEC_ERI]
-Errore! Una o più azioni non sono assegnate a nessun tasto o pulsante. Assicurati che a tutte le azioni corrisponda un comando.
+Errore! Uno o più azioni non sono assegnate a nessun tasto o pulsante. Assicurati che a tutte le azioni corrisponda un comando.
 
 [FEC_ETR]
 INVIO
@@ -17702,10 +17702,10 @@ PULSANTE CEN
 PULSANTE DX
 
 [FEC_MWB]
-ROTELLA GIÙ
+VOLANTE GIÙ
 
 [FEC_MWF]
-ROTELLA SU
+VOLANTE SU
 
 [FEC_MXO]
 MXB1
@@ -17852,7 +17852,7 @@ Sguardo+Torretta a DX
 Torretta + Inclina in su
 
 [FEC_TGD]
-Alterna pad gioco/debug
+Pad game/Debug
 
 [FEC_TLF]
 Bersaglio successivo a sinistra
@@ -18017,7 +18017,7 @@ MENU PRINCIPALE
 MOBILE
 
 [FEM_NRM]
-NORMALE
+NORMAL
 
 [FEM_SCF]
 FORMATO SCHERMO:
@@ -18080,7 +18080,7 @@ Sovrascrittura dati. Non rimuovere la memory card (PS2) dall'ingresso MEMORY CAR
 Sei sicuro di voler formattare la memory card (PS2) nell'ingresso MEMORY CARD 1?
 
 [FESZ_RM]
-RIPROVA?
+RIGIOCA?
 
 [FESZ_SR]
 Salvataggio fallito! Controlla la memory card (PS2) nell'ingresso MEMORY CARD 1 e riprova.

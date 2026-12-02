@@ -17549,7 +17549,7 @@ Blickwinkel ändern
 Ducken (L3-Taste)
 
 [FEC_DBG]
-DEBUG-MENÜ
+Debug-Menü
 
 [FEC_DLL]
 ENTF
@@ -17858,7 +17858,7 @@ Ein Ziel nach links
 Ein Ziel nach rechts
 
 [FEC_TSS]
-Screenshot
+Screen Shot
 
 [FEC_TYP]
 GAMEPAD-TYP
