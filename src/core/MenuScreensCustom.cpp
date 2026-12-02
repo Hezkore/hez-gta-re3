@@ -33,12 +33,15 @@
 #include "SpecialFX.h"
 #include "Particle.h"
 #include "screendroplets.h"
+#include "Radar.h"
 
 // Menu screens array is at the bottom of the file.
 
 #ifdef PC_MENU
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
+
+#define SETTINGS_SCREEN_LAYOUT new CCustomScreenLayout({40, 78, 25, true, true})
 
 #if defined(IMPROVED_VIDEOMODE) && !defined(GTA_HANDHELD)
 	#define VIDEOMODE_SELECTOR MENUACTION_CFO_SELECT, "FEM_SCF", { new CCFOSelect((int8*)&FrontEndMenuManager.m_nPrefsWindowed, "VideoMode", "Windowed", screenModes, 2, true, ScreenModeAfterChange, true) }, 0, 0, MENUALIGN_LEFT,
@@ -169,6 +172,15 @@ void RestoreDefGraphics(int8 action) {
 		CMBlur::BlurOn = false;
 		FrontEndMenuManager.SaveSettings();
 	#endif
+}
+
+void RestoreDefEnhancements(int8 action) {
+	if (action != FEOPTION_ACTION_SELECT)
+		return;
+
+	// every enhancement is off by default, so the game plays as the original
+	CRadar::bMapArrowTurns = false;
+	FrontEndMenuManager.SaveSettings();
 }
 
 void RestoreDefDisplay(int8 action) {
@@ -751,6 +763,7 @@ CMenuScreenCustom aScreens[] = {
 #endif
 		 MENUACTION_CHANGEMENU,		"FEO_LAN", {nil, SAVESLOT_NONE, MENUPAGE_LANGUAGE_SETTINGS}, 0, 0, MENUALIGN_CENTER,
 		 MENUACTION_PLAYERSETUP,	"FET_PS", {nil, SAVESLOT_NONE, MENUPAGE_SKIN_SELECT}, 0, 0, MENUALIGN_CENTER,
+		 MENUACTION_CHANGEMENU,		"FET_ENH", {nil, SAVESLOT_NONE, MENUPAGE_ENHANCEMENTS}, 0, 0, MENUALIGN_CENTER,
 		 MENUACTION_GOBACK,			"FEDS_TB", {nil, SAVESLOT_NONE, 0}, 0, 0, MENUALIGN_CENTER,
    },
 
@@ -800,9 +813,9 @@ CMenuScreenCustom aScreens[] = {
 
 #ifdef GAMEPAD_MENU
 #ifdef GTA_HANDHELD
-	{ "FET_AGS", MENUPAGE_OPTIONS, new CCustomScreenLayout({40, 78, 25, true, true}), nil,
+	{ "FET_AGS", MENUPAGE_OPTIONS, SETTINGS_SCREEN_LAYOUT, nil,
 #else
-	{ "FET_AGS", MENUPAGE_CONTROLLER_PC, new CCustomScreenLayout({40, 78, 25, true, true}), nil,
+	{ "FET_AGS", MENUPAGE_CONTROLLER_PC, SETTINGS_SCREEN_LAYOUT, nil,
 #endif
 		MENUACTION_CTRLCONFIG,		"FEC_CCF", { nil, SAVESLOT_NONE, MENUPAGE_CONTROLLER_SETTINGS }, 40, 76, MENUALIGN_LEFT,
 		MENUACTION_CTRLDISPLAY,		"FEC_CDP", { nil, SAVESLOT_NONE, MENUPAGE_CONTROLLER_SETTINGS }, 0, 0, MENUALIGN_LEFT,
@@ -870,7 +883,7 @@ CMenuScreenCustom aScreens[] = {
 
 #ifdef GRAPHICS_MENU_OPTIONS
 	// MENUPAGE_GRAPHICS_SETTINGS
-	{ "FET_GFX", MENUPAGE_OPTIONS, new CCustomScreenLayout({40, 78, 25, true, true}), GraphicsGoBack,
+	{ "FET_GFX", MENUPAGE_OPTIONS, SETTINGS_SCREEN_LAYOUT, GraphicsGoBack,
 
 #ifndef GTA_HANDHELD
 		MENUACTION_SCREENRES,	"FED_RES", { nil, SAVESLOT_NONE, MENUPAGE_GRAPHICS_SETTINGS }, 0, 0, MENUALIGN_LEFT,
@@ -904,6 +917,13 @@ CMenuScreenCustom aScreens[] = {
 		MENUACTION_GOBACK,		"FEDS_TB", {nil, SAVESLOT_NONE, MENUPAGE_NONE}, 320, 225, MENUALIGN_CENTER,
 	},
 #endif
+
+	// MENUPAGE_ENHANCEMENTS
+	{ "FET_ENH", MENUPAGE_OPTIONS, SETTINGS_SCREEN_LAYOUT, nil,
+		MENUACTION_CFO_SELECT,	"FEM_MAT", { new CCFOSelect((int8*)&CRadar::bMapArrowTurns, "Enhancements", "MapArrowTurns", off_on, 2, false) }, 0, 0, MENUALIGN_LEFT,
+		MENUACTION_CFO_DYNAMIC,	"FET_DEF", { new CCFODynamic(nil, nil, nil, nil, RestoreDefEnhancements) }, 320, 0, MENUALIGN_CENTER,
+		MENUACTION_GOBACK,		"FEDS_TB", {nil, SAVESLOT_NONE, MENUPAGE_NONE}, 320, 0, MENUALIGN_CENTER,
+	},
 
 		
 #ifdef MISSION_REPLAY
