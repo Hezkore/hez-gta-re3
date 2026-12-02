@@ -1,39 +1,39 @@
-# reLCS
+<h1 align="center">hez-gta-re3: Liberty City Stories</h1>
+<p align="center">An unfinished alpha of reLCS, the reversed source code of <a href="https://www.rockstargames.com/games/libertycitystories">Liberty City Stories</a>.</p>
 
-## Intro
+<p align="center">
+  <a href="https://web.libera.chat/#hez-re3"><img src="https://img.shields.io/badge/libera.chat-%23hez--re3-ff55dd?logo=liberadotchat&logoColor=white" alt="Chat on libera.chat"></a>
+</p>
 
-The original re3 is no longer up, its repository was taken down and GitHub answers with a legal notice now.\
-This is my fork of its unfinished lcs branch, with my fixes from the other two games ported over.
+> [!WARNING]
+> This branch is an unfinished alpha. Expect nothing but a broken game.\
+> Issues about it will most likely not be fixed.
 
-reLCS aims to bring GTA Liberty City Stories to PC by reversing its engine.
-The reversal was left unfinished when the repository went down, so pieces are missing,
-but the game starts, plays and no longer falls over on the way there.
+## About
 
-## My fixes
+The re3 team left reLCS unfinished when their repository was taken down.\
+The game starts and plays, but pieces are missing.
 
-The fixes from [the master branch](https://github.com/hezkore/hez-gta-re3/tree/master/#my-fixes) are in here too. On top of those, this branch adds:
+The finished games are [GTA III](https://github.com/hezkore/hez-gta-re3/tree/master/) and [Vice City](https://github.com/hezkore/hez-gta-re3/tree/miami/).\
+The last README from the re3 team is kept as [ORIGINAL_README.md](ORIGINAL_README.md).
 
-* The game no longer turns black when the video mode changes.
-* The menus have the text the game files are without, so the graphics page and its options read as they should.
-* The PSP hud keeps to its corners and draws at a sane size for a monitor. PSP hud scale under Render in the debug menu adjusts it.
+## Install
 
-## Installation
+You **must** own the game. Liberty City Stories was never sold for PC, so that means [the mobile release](https://play.google.com/store/apps/details?id=com.rockstargames.gtalcs), or a PSP or PS2 copy.
 
-- You **must** own the game. Liberty City Stories was not sold for PC, so that means [the mobile release](https://play.google.com/store/apps/details?id=com.rockstargames.gtalcs) or a PSP or PS2 copy.
-- The game data goes in a directory of your choice:
-  - the converted files the reLCS project made, [lcs_dist.7z](http://gta.rockstarvision.com/lcs_dist.7z), extracted to the directory, and [lcs_dist_hires.7z](http://gta.rockstarvision.com/lcs_dist_hires.7z) extracted over its `models` if you want the sharper hud textures
-  - the music, cutscene and news files from your copy into `audio`: the `AUDIO` folders of a PS2 disc, or the `MUSIC`, `CUTSCENE` and `NEWS` mp3 folders from a mobile install
-- Build it yourself, or grab `reLCS-alpha-windows-amd64-d3d9.zip` or `reLCS-alpha-linux-amd64-opengl.zip` from the newest [nightly](https://github.com/hezkore/hez-gta-re3/releases).
-- Extract the zip over the directory and run the binary in it. When building it yourself, copy the files in `gamefiles` to the directory and put the `reLCS` binary next to them.
-- Start the binary with `-loadsave 1` to skip the intro and menus and load save slot 1 straight away, and with `-cheat gunsgunsguns` to enter a cheat as soon as you can play. `-cheat` can be given several times. `-spawncar kuruma` puts you in that car on the nearest road, `-teleport X,Y,Z` puts you at those coordinates, or on the ground with only X and Y, and `-time 23:00` sets the clock.
+1. Extract [lcs_dist.7z](http://gta.rockstarvision.com/lcs_dist.7z), the game data the re3 team converted, to a folder of your choice.\
+   For sharper HUD textures, extract [lcs_dist_hires.7z](http://gta.rockstarvision.com/lcs_dist_hires.7z) over its `models` folder.
+2. Copy the music, cutscene and news files from your copy into its `audio` folder.\
+   That is the `AUDIO` folders of a PS2 disc, or the `MUSIC`, `CUTSCENE` and `NEWS` folders of a mobile install.
+3. Download the reLCS zip for your system from the newest [nightly](https://github.com/hezkore/hez-gta-re3/releases), extract it over the folder, and run `reLCS`.
 
-## Building from Source
+Start options, the debug menu and more are explained in the [wiki](https://github.com/hezkore/hez-gta-re3/wiki).
 
-When using premake, you may want to point GTA_LCS_RE_DIR environment variable to GTA LCS root folder if you want the executable to be moved there via post-build script.
+## Building
 
-Clone the repository with `git clone --recursive -b lcs https://github.com/hezkore/hez-gta-re3.git`. Then `cd hez-gta-re3` into the cloned repository.
+Clone with `git clone --recursive -b lcs https://github.com/hezkore/hez-gta-re3.git`
 
-<details><summary>Linux Premake</summary>
+<details><summary>Linux</summary>
 
 You need the development files for glfw, OpenAL, libsndfile, mpg123 and OpenGL. On Debian and Ubuntu that is:
 ```
@@ -44,18 +44,23 @@ Then generate the makefiles and build:
 ./premake5Linux --with-librw gmake2
 make -C build config=release_linux-amd64-librw_gl3_glfw-oal
 ```
-The binary ends up in `bin/linux-amd64-librw_gl3_glfw-oal/Release`. Swap `amd64` for `x86`, `arm` or `arm64`, and `release` for `debug`.
-
-Reading the keyboard from the X server needs glfw 3.4 or newer. On anything older the build stops with an error, add `--no-x11-keyboard` to premake and GLFW handles the keys instead.
+Reading the keyboard from the X server needs glfw 3.4 or newer. With an older glfw, add `--no-x11-keyboard` to premake.
 
 </details>
 
 <details><summary>Windows</summary>
 
-Assuming you have Visual Studio:
-- Run one of the `premake-vsXXXX.cmd` variants on root folder.
-- Open the project via Visual Studio.
+You need Visual Studio with the v142 toolset and the [DirectX 9 SDK](https://archive.org/details/dxsdk_jun10).\
+Run `premake-vs2019.cmd`, then open the solution in `build` and build it.\
+An OpenAL build needs `OpenAL32.dll` and `libmpg123-0.dll` next to the exe, from `vendor/openal-soft/dist/Win64` and `vendor/mpg123/dist/Win64`.
 
 </details>
 
-There are various settings at the very bottom of [config.h](https://github.com/hezkore/hez-gta-re3/tree/lcs/src/core/config.h), you may want to take a look there.
+Copy the files in `gamefiles` to the game folder, and put the `reLCS` binary next to them.
+
+## License
+
+We don't feel like we're in a position to give this code a license.\
+The code should only be used for educational, documentation and modding purposes.\
+We do not encourage piracy or commercial use.\
+Please keep derivate work open source and give proper credit.
