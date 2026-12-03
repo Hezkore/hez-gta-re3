@@ -11,8 +11,8 @@
 #include "RwHelper.h"
 #include "Timer.h"
 #include "Camera.h"
-#include "MBlur.h"
 #include "postfx.h"
+#include "trail.h"
 
 RwRaster *CPostFX::pFrontBuffer;
 RwRaster *CPostFX::pBackBuffer;
@@ -43,6 +43,7 @@ rw::gl3::Shader *contrast;
 void
 CPostFX::InitOnce(void)
 {
+	CTrail::InitOnce();
 #ifdef RW_OPENGL
 	u_blurcolor = rw::gl3::registerUniform("u_blurcolor");
 	u_contrastAdd = rw::gl3::registerUniform("u_contrastAdd");
@@ -62,6 +63,7 @@ CPostFX::Open(RwCamera *cam)
 	pFrontBuffer = RwRasterCreate(width, height, depth, rwRASTERTYPECAMERATEXTURE);
 	pBackBuffer = RwRasterCreate(width, height, depth, rwRASTERTYPECAMERATEXTURE);
 	bJustInitialised = true;
+	CTrail::Open(cam);
 
 	float zero, xmax, ymax;
 
@@ -181,6 +183,7 @@ CPostFX::Open(RwCamera *cam)
 void
 CPostFX::Close(void)
 {
+	CTrail::Close();
 	if(pFrontBuffer){
 		RwRasterDestroy(pFrontBuffer);
 		pFrontBuffer = nil;
@@ -211,49 +214,25 @@ CPostFX::Close(void)
 #endif
 }
 
-// What the normal filter's trail takes from each frame: keep of the previous frame, per
-// channel, tinted with alpha a, and pass of the new one
-static void
-GetTrailWeights(int32 r, int32 g, int32 b, int32 a, float *keep, float *pass)
+// the normal filter: the previous frame, tinted, with alpha a over the new one
+CTrailMap
+CPostFX::GetOverlayTrail(int32 r, int32 g, int32 b, int32 a)
 {
-	float alpha = a/255.0f;
-
-	keep[0] = alpha*r/255.0f;
-	keep[1] = alpha*g/255.0f;
-	keep[2] = alpha*b/255.0f;
-	*pass = 1.0f - alpha;
+	return CTrailMap::Tinted(r, g, b, a).Raised(1.0f/trailStrength);
 }
 
-void
-CPostFX::RenderOverlayBlur(RwCamera *cam, int32 r, int32 g, int32 b, int32 a)
+// The normal filter's trail without its tint, for the other filters. The previous frame
+// gets the share of the picture it has with the normal filter, and the new frame the
+// rest, so the colours stay
+CTrailMap
+CPostFX::GetPlainTrail(int32 r, int32 g, int32 b, int32 a)
 {
-	// the previous frame, tinted, with alpha a over the new one, see CMBlur::RenderTrail
-	float keep[3], fresh;
-	float white[3] = { 0.0f, 0.0f, 0.0f };
-
-	GetTrailWeights(r, g, b, a, keep, &fresh);
-	float pass[3] = { fresh, fresh, fresh };
-	CMBlur::RenderTrail(Vertex, pFrontBuffer, keep, pass, white, trailStrength);
-}
-
-void
-CPostFX::RenderPlainTrail(int32 r, int32 g, int32 b, int32 a)
-{
-	// The normal filter's trail without its tint, for the other filters. The previous
-	// frame gets the share of the picture it has with the normal filter, and the new
-	// frame the rest, so the colours stay
-	float keep[3], fresh, share = 0.0f;
-	float white[3] = { 0.0f, 0.0f, 0.0f };
-	int i;
-
-	GetTrailWeights(r, g, b, a, keep, &fresh);
-	for(i = 0; i < 3; i++)
-		if(keep[i] + fresh > 0.0f)
-			share += keep[i]/(keep[i] + fresh)/3.0f;
-	float plainKeep[3] = { share, share, share };
-	float pass[3] = { 1.0f - share, 1.0f - share, 1.0f - share };
-
-	CMBlur::RenderTrail(Vertex, pFrontBuffer, plainKeep, pass, white, trailStrength);
+	CTrailMap tinted = CTrailMap::Tinted(r, g, b, a);
+	float share = 0.0f;
+	for(int i = 0; i < 3; i++)
+		if(tinted.keep[i] + tinted.pass[i] > 0.0f)
+			share += tinted.keep[i]/(tinted.keep[i] + tinted.pass[i])/3.0f;
+	return CTrailMap::Plain(share).Raised(1.0f/trailStrength);
 }
 
 void
@@ -347,19 +326,38 @@ CPostFX::RenderOverlayShader(RwCamera *cam, int32 r, int32 g, int32 b, int32 a)
 #endif
 }
 
-void
-CPostFX::RenderMotionBlur(RwCamera *cam, uint32 blur)
+bool
+CPostFX::IsTrailOn(void)
 {
-	if(blur == 0)
-		return;
+	return MotionBlur != MBLUR_OFF && CTrail::IsOpen();
+}
 
-	// the previous frame with alpha blur over the new one, see CMBlur::RenderTrail
-	float alpha = blur/255.0f;
-	float keep[3] = { alpha, alpha, alpha };
-	float pass[3] = { 1.0f - alpha, 1.0f - alpha, 1.0f - alpha };
-	float white[3] = { 0.0f, 0.0f, 0.0f };
+// The trail for this logical frame, all the effects that blend the previous frame
+// joined into one. False when none does.
+bool
+CPostFX::GetTrail(int32 type, int32 r, int32 g, int32 b, int32 a, uint32 bluralpha, CTrailMap *trail)
+{
+	if(!IsTrailOn())
+		return false;
 
-	CMBlur::RenderTrail(Vertex, pFrontBuffer, keep, pass, white, trailStrength);
+	bool hasTrail = false;
+	*trail = CTrailMap::Fresh();
+	if(type != MOTION_BLUR_SNIPER){
+		*trail = EffectSwitch == POSTFX_NORMAL ? GetOverlayTrail(r, g, b, a) : GetPlainTrail(r, g, b, a);
+		hasTrail = true;
+	}
+	if(bluralpha != 0){
+		*trail = trail->Then(GetMotionBlurTrail(bluralpha));
+		hasTrail = true;
+	}
+	return hasTrail;
+}
+
+// the blur of speed: the previous frame with alpha blur over the new one
+CTrailMap
+CPostFX::GetMotionBlurTrail(uint32 blur)
+{
+	return CTrailMap::Plain(blur/255.0f).Raised(1.0f/trailStrength);
 }
 
 bool
@@ -373,10 +371,7 @@ CPostFX::NeedBackBuffer(void)
 	case POSTFX_SIMPLE:
 		return false;
 	case POSTFX_NORMAL:
-		if(MotionBlur != MBLUR_OFF)
-			return false;
-		else
-			return true;
+		return !IsTrailOn();
 	case POSTFX_MOBILE:
 		return true;
 	}
@@ -386,13 +381,8 @@ CPostFX::NeedBackBuffer(void)
 bool
 CPostFX::NeedFrontBuffer(int32 type)
 {
-	// Last frame -- needed for motion blur
-	if(MotionBlur != MBLUR_OFF)
-		return true;
-	if(type == MOTION_BLUR_SNIPER)
-		return true;
-
-	return false;
+	// Last frame -- needed for the sniper overlay, the trail keeps its own
+	return type == MOTION_BLUR_SNIPER;
 }
 
 void
@@ -468,23 +458,18 @@ CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blu
 		RenderOverlaySimple(cam, red, green, blue, blur);
 		break;
 	case POSTFX_NORMAL:
-		if(MotionBlur != MBLUR_OFF){
-			if(!bJustInitialised)
-				RenderOverlayBlur(cam, red, green, blue, blur);
-		}else{
+		// with motion blur the filter is the trail's tint
+		if(!IsTrailOn())
 			RenderOverlayShader(cam, red, green, blue, blur);
-		}
 		break;
 	case POSTFX_MOBILE:
 		RenderOverlayShader(cam, red, green, blue, blur);
 		break;
 	}
 
-	if(MotionBlur != MBLUR_OFF && !bJustInitialised){
-		if(EffectSwitch != POSTFX_NORMAL && type != MOTION_BLUR_SNIPER)
-			RenderPlainTrail(red, green, blue, blur);
-		RenderMotionBlur(cam, bluralpha);
-	}
+	CTrailMap trail;
+	if(GetTrail(type, red, green, blue, blur, bluralpha, &trail))
+		CTrail::Render(cam, trail, 0.0f);
 
 	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);

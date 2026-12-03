@@ -2,6 +2,8 @@
 
 #ifdef EXTENDED_COLOURFILTER
 
+struct CTrailMap;
+
 class CPostFX
 {
 public:
@@ -32,12 +34,14 @@ public:
 	static void InitOnce(void);
 	static void Open(RwCamera *cam);
 	static void Close(void);
-	static void RenderOverlayBlur(RwCamera *cam, int32 r, int32 g, int32 b, int32 a);
-	static void RenderPlainTrail(int32 r, int32 g, int32 b, int32 a);
+	static CTrailMap GetOverlayTrail(int32 r, int32 g, int32 b, int32 a);
+	static CTrailMap GetPlainTrail(int32 r, int32 g, int32 b, int32 a);
 	static void RenderOverlaySimple(RwCamera *cam, int32 r, int32 g, int32 b, int32 a);
 	static void RenderOverlaySniper(RwCamera *cam, int32 r, int32 g, int32 b, int32 a);
 	static void RenderOverlayShader(RwCamera *cam, int32 r, int32 g, int32 b, int32 a);
-	static void RenderMotionBlur(RwCamera *cam, uint32 blur);
+	static CTrailMap GetMotionBlurTrail(uint32 blur);
+	static bool IsTrailOn(void);
+	static bool GetTrail(int32 type, int32 r, int32 g, int32 b, int32 a, uint32 bluralpha, CTrailMap *trail);
 	static void Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type, uint32 bluralpha);
 	static bool NeedBackBuffer(void);
 	static bool NeedFrontBuffer(int32 type);
