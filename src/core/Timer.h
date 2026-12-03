@@ -26,6 +26,7 @@ class CTimer
 	static uint32 m_LogicalFramesPassed;
 	static float ms_fLogicalFrameFraction;
 	static float ms_fRenderFrameLength;
+	static uint32 m_RenderFrameCounter;	// counts rendered frames, where m_FrameCounter counts logical ones
 	static float ms_fRenderTimeStep;
 	static float ms_fRenderTimeStepNonClipped;
 public:
@@ -86,4 +87,5 @@ public:
 	static float GetLogicalFrameFraction(void) { return ms_fLogicalFrameFraction; }
 	// length of the rendered frame in logical frames, not scaled by the time scale
 	static float GetRenderFrameLength(void) { return ms_fRenderFrameLength; }
+	static uint32 GetRenderFrameCounter(void) { return m_RenderFrameCounter; }
 };
