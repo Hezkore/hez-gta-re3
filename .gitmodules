@@ -13,4 +13,4 @@
 [submodule "vendor/librw"]
 	path = vendor/librw
 	url = https://github.com/Hezkore/librw.git
-	branch = lcs
+	branch = hez-gta

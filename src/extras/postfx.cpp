@@ -12,6 +12,7 @@
 #include "Camera.h"
 #include "MBlur.h"
 #include "postfx.h"
+#include "trail.h"
 
 RwRaster *CPostFX::pFrontBuffer;
 RwRaster *CPostFX::pBackBuffer;
@@ -20,9 +21,8 @@ int CPostFX::EffectSwitch = POSTFX_PS2;
 bool CPostFX::BlurOn = false;
 int8 CPostFX::MotionBlur = MBLUR_FAINT;
 int8 CPostFX::Droplets = CPostFX::DefaultDroplets;
-// how long the trail lingers with each setting, 1 being the game as it was
-static const float aBlurStrength[] = { 0.0f, 0.35f, 0.8f };
-static float trailStrength = 1.0f;
+// how much of the last frame the drunk blur keeps when fully drunk, out of 255
+static const float DRUNK_BLUR_ALPHA = 175.0f;
 
 static RwIm2DVertex Vertex[4];
 static RwIm2DVertex Vertex2[4];
@@ -45,6 +45,7 @@ rw::gl3::Shader *contrast;
 void
 CPostFX::InitOnce(void)
 {
+	CTrail::InitOnce();
 #ifdef RW_OPENGL
 	u_blurcolor = rw::gl3::registerUniform("u_blurcolor");
 	u_contrastAdd = rw::gl3::registerUniform("u_contrastAdd");
@@ -63,6 +64,7 @@ CPostFX::Open(RwCamera *cam)
 	uint32 depth  = RwRasterGetDepth(RwCameraGetRaster(cam));
 	pFrontBuffer = RwRasterCreate(width, height, depth, rwRASTERTYPECAMERATEXTURE);
 	pBackBuffer = RwRasterCreate(width, height, depth, rwRASTERTYPECAMERATEXTURE);
+	CTrail::Open(cam);
 	bJustInitialised = true;
 
 	float zero, xmax, ymax;
@@ -184,6 +186,7 @@ CPostFX::Open(RwCamera *cam)
 void
 CPostFX::Close(void)
 {
+	CTrail::Close();
 	if(pFrontBuffer){
 		RwRasterDestroy(pFrontBuffer);
 		pFrontBuffer = nil;
@@ -356,27 +359,18 @@ CPostFX::RenderOverlayShader(RwCamera *cam, int32 r, int32 g, int32 b, int32 a)
 #endif
 }
 
-void
-CPostFX::RenderMotionBlur(RwCamera *cam, uint32 blur)
+// the drunk blur: the previous frame with alpha blur over the new one. The motion blur
+// setting has no say in it
+CTrailMap
+CPostFX::GetDrunkTrail(uint32 blur)
 {
-	if(blur == 0)
-		return;
-
-	// the previous frame with alpha blur over the new one, see CMBlur::RenderTrail. this
-	// is the drunk blur, so the motion blur setting has no say in it
-	float alpha = blur/255.0f;
-	float keep[3] = { alpha, alpha, alpha };
-	float pass[3] = { 1.0f - alpha, 1.0f - alpha, 1.0f - alpha };
-	float white[3] = { 0.0f, 0.0f, 0.0f };
-
-	CMBlur::RenderTrail(Vertex, pFrontBuffer, keep, pass, white, 1.0f);
+	return CTrailMap::Plain(blur/255.0f);
 }
 
 bool
 CPostFX::NeedBackBuffer(void)
 {
-	// Current frame -- needed for non-blur effect, and for the trail to add the new
-	// frame past what darkening can give it, see CMBlur::RenderTrail
+	// Current frame -- needed for non-blur effect
 	switch(EffectSwitch){
 	case POSTFX_OFF:
 	case POSTFX_SIMPLE:
@@ -393,9 +387,7 @@ CPostFX::NeedBackBuffer(void)
 bool
 CPostFX::NeedFrontBuffer(int32 type)
 {
-	// Last frame -- needed for motion blur
-	if(CMBlur::Drunkness > 0.0f)
-		return true;
+	// Last frame -- needed for the sniper view, the trail keeps its own
 	if(type == MOTION_BLUR_SNIPER)
 		return true;
 
@@ -414,7 +406,6 @@ void
 CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type, uint32 bluralpha)
 {
 	PUSH_RENDERGROUP("CPostFX::Render");
-	trailStrength = aBlurStrength[MotionBlur];
 
 	// LCS PS2 blur is drawn in three passes:
 	//  blend frame with current frame 3 times to blur a bit
@@ -466,8 +457,9 @@ CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blu
 		break;
 	}
 
-	if(!bJustInitialised)
-		RenderMotionBlur(cam, 175.0f * CMBlur::Drunkness);
+	uint32 drunkBlur = DRUNK_BLUR_ALPHA*CMBlur::Drunkness;
+	if(drunkBlur != 0 && CTrail::IsOpen())
+		CTrail::Render(cam, GetDrunkTrail(drunkBlur), 0.0f);
 
 	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);

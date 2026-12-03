@@ -20,6 +20,7 @@ bool  CTimer::m_CodePause;
 uint32 CTimer::m_LogicalFramesPassed;
 float CTimer::ms_fLogicalFrameFraction;
 float CTimer::ms_fRenderFrameLength;
+uint32 CTimer::m_RenderFrameCounter;
 float CTimer::ms_fRenderTimeStep;
 float CTimer::ms_fRenderTimeStepNonClipped;
 
@@ -145,6 +146,7 @@ void CTimer::Update(void)
 	}
 	ms_fLogicalFrameFraction = (float)(logicalFrameTime / LOGICAL_FRAME_MS);
 	ms_fRenderFrameLength = (float)(updInMs / LOGICAL_FRAME_MS);
+	m_RenderFrameCounter++;
 
 	if ( GetIsPaused() )
 		ms_fRenderTimeStep = 0.0f;
