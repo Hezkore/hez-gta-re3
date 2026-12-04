@@ -100,7 +100,8 @@ Copy the files in `gamefiles` into the game folder, next to the binary.
 ## Contributing
 
 [Issues](https://github.com/hezkore/hez-gta-re3/issues), [discussions](https://github.com/hezkore/hez-gta-re3/discussions) and [pull requests](https://github.com/hezkore/hez-gta-re3/pulls) are welcome.\
-Code follows the [coding style](CODING_STYLE.md), and fixes to the original code go behind `FIX_BUGS`.\
+Code follows the [coding style](CODING_STYLE.md).\
+A fix for a bug in the original game goes behind `FIX_BUGS`, with the original code kept in the `#else`.\
 Changes to the original gameplay must be discussed first.
 
 ## Original re3 History
