@@ -130,6 +130,8 @@ SpawnCarForPlayer(void)
 	else {
 		debug("spawned the start car %s\n", carName);
 		CPlayerPed *player = FindPlayerPed();
+		// a driver's weight presses on the car from where he stands, so from far away it rolls the car over
+		player->Teleport(vehicle->GetPosition());
 		player->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicle);
 		player->WarpPedIntoCar(vehicle);
 	}
@@ -338,9 +340,11 @@ PrintPadFeedState(const PadFeedEvent &event)
 	CVehicle *vehicle = FindPlayerVehicle();
 	CPhysical *mover = vehicle ? (CPhysical *)vehicle : (CPhysical *)player;
 	float forwardSpeed = DotProduct(mover->GetMoveSpeed(), mover->GetForward());
-	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d\n",
+	// how far the camera looks away from where the player or the car points
+	float cameraTurn = CGeneral::LimitRadianAngle(TheCamera.GetForward().Heading() - mover->GetForward().Heading());
+	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d\n",
 		event.control, event.value, event.atMilliseconds, player->GetPedState(), player->GetWeapon()->m_eWeaponType, player->GetWeapon()->m_nAmmoTotal,
-		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY);
+		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY);
 	// a test waits for these lines while the game still runs
 	fflush(stdout);
 }
