@@ -112,6 +112,8 @@ SpawnCarForPlayer(void)
 	else {
 		debug("spawned the start car %s\n", carName);
 		CPlayerPed *player = FindPlayerPed();
+		// a driver's weight presses on the car from where he stands, so from far away it rolls the car over
+		player->Teleport(vehicle->GetPosition());
 		player->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicle);
 		player->WarpPedIntoCar(vehicle);
 	}
