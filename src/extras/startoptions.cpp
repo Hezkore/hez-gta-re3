@@ -16,10 +16,12 @@
 #include "PlayerPed.h"
 #include "Streaming.h"
 #include "Timer.h"
+#include "Wanted.h"
 #include "World.h"
 
 #define CHEATS_SIZE 64
 #define CAR_NAME_SIZE 32
+#define MODEL_NAME_SIZE 32
 #define NEAREST_ROAD_SEARCH_RANGE 100.0f
 #define SPAWN_HEIGHT 4.0f
 #define SPAWN_HEADING 3.49f
@@ -38,6 +40,9 @@ static CVector teleportPosition;
 static bool isTimeWaiting;
 static int timeHours;
 static int timeMinutes;
+#ifdef DEBUG
+static char playerModelName[MODEL_NAME_SIZE];
+#endif
 
 void
 StartOptions::AddCheat(const char *cheat)
@@ -93,7 +98,11 @@ IsPlayerInControl(void)
 static bool
 HasWaitingOptions(void)
 {
-	return cheats[0] != '\0' || carName[0] != '\0' || isTeleportWaiting || isTimeWaiting;
+	return cheats[0] != '\0' || carName[0] != '\0' || isTeleportWaiting || isTimeWaiting
+#ifdef DEBUG
+		|| playerModelName[0] != '\0'
+#endif
+		;
 }
 
 static void
@@ -125,6 +134,36 @@ SpawnCarForPlayer(void)
 	carName[0] = '\0';
 }
 
+#ifdef DEBUG
+void
+StartOptions::SetPlayerModel(const char *modelName)
+{
+	strncpy(playerModelName, modelName, MODEL_NAME_SIZE - 1);
+	playerModelName[MODEL_NAME_SIZE - 1] = '\0';
+}
+
+static void
+ChangePlayerModel(void)
+{
+	int32 modelId;
+	CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(playerModelName, &modelId);
+	if ( modelInfo == nil || modelInfo->GetModelType() != MITYPE_PED )
+		debug("could not find the player model %s\n", playerModelName);
+	else {
+		CPlayerPed *player = FindPlayerPed();
+		AssocGroupId animGroup = player->m_animGroup;
+		player->DeleteRwObject();
+		CStreaming::RequestModel(modelId, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_DONT_REMOVE);
+		CStreaming::LoadAllRequestedModels(false);
+		player->m_modelIndex = -1;
+		player->SetModelIndex(modelId);
+		player->m_animGroup = animGroup;
+		debug("changed the player model to %s\n", playerModelName);
+	}
+	playerModelName[0] = '\0';
+}
+#endif
+
 void
 StartOptions::Apply(void)
 {
@@ -145,6 +184,10 @@ StartOptions::Apply(void)
 	}
 	if ( carName[0] != '\0' )
 		SpawnCarForPlayer();
+#ifdef DEBUG
+	if ( playerModelName[0] != '\0' )
+		ChangePlayerModel();
+#endif
 }
 
 // Dropping the car from above with one fixed heading flipped it onto its roof where it
@@ -291,9 +334,11 @@ PrintPadFeedState(const PadFeedEvent &event)
 	CVehicle *vehicle = FindPlayerVehicle();
 	CPhysical *mover = vehicle ? (CPhysical *)vehicle : (CPhysical *)player;
 	float forwardSpeed = DotProduct(mover->GetMoveSpeed(), mover->GetForward());
-	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, camera mode %d, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d\n",
+	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d\n",
 		event.control, event.value, event.atMilliseconds, player->GetPedState(), player->GetWeapon()->m_eWeaponType, player->GetWeapon()->m_nAmmoTotal,
-		TheCamera.Cams[TheCamera.ActiveCam].Mode, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY);
+		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY);
+	// a test waits for these lines while the game still runs
+	fflush(stdout);
 }
 
 void

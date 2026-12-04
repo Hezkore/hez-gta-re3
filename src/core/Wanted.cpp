@@ -376,6 +376,10 @@ CWanted::WorkOutPolicePresence(CVector posn, float radius)
 	while(--i >= 0){
 		ped = CPools::GetPedPool()->GetSlot(i);
 		if(ped &&
+#ifdef FIX_BUGS
+		   // a player who wears a police model is no police witness
+		   !ped->IsPlayer() &&
+#endif
 		   IsPolicePedModel(ped->GetModelIndex()) &&
 		   (posn - ped->GetPosition()).Magnitude() < radius)
 			numPolice++;
