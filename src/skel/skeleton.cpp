@@ -161,6 +161,7 @@ rsPreInitCommandLine(RwChar *arg)
 	static const RwChar *OPTION_TIME = RWSTRING("-time");
 #ifdef DEBUG
 	static const RwChar *OPTION_PAD = RWSTRING("-pad");
+	static const RwChar *OPTION_PLAYER_MODEL = RWSTRING("-playermodel");
 #endif
 	static const RwChar *optionTakingValue = nil;
 	if( optionTakingValue )
@@ -182,6 +183,8 @@ rsPreInitCommandLine(RwChar *arg)
 #ifdef DEBUG
 		else if( optionTakingValue == OPTION_PAD )
 			StartOptions::SetPadFeed(arg);
+		else if( optionTakingValue == OPTION_PLAYER_MODEL )
+			StartOptions::SetPlayerModel(arg);
 #endif
 		else
 			StartOptions::SetTeleport(arg);
@@ -218,6 +221,11 @@ rsPreInitCommandLine(RwChar *arg)
 	if( !strcmp(arg, OPTION_PAD) )
 	{
 		optionTakingValue = OPTION_PAD;
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_PLAYER_MODEL) )
+	{
+		optionTakingValue = OPTION_PLAYER_MODEL;
 		return TRUE;
 	}
 #endif

@@ -15,6 +15,8 @@ namespace StartOptions
 	// -pad control=value@milliseconds,... plays pad presses through the standard pad, for tests
 	void SetPadFeed(const char *events);
 	void FeedPad(void);
+	// -playermodel NAME gives the player a ped model, such as cop
+	void SetPlayerModel(const char *modelName);
 #endif
 }
 
