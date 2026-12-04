@@ -1028,8 +1028,11 @@ CControllerState CPad::ReconcileTwoControllersInput(CControllerState const &Stat
 	_RECONCILE_BUTTON(DPadDown);
 	_RECONCILE_BUTTON(DPadLeft);
 	_RECONCILE_BUTTON(DPadRight);
-	_FIX_RECON_DIR(DPadUp, DPadDown, LeftStickY);
-	_FIX_RECON_DIR(DPadLeft, DPadRight, LeftStickX);
+	// the GTA IV setup never moves with the d-pad, so there it does not work against the left stick
+	if ( GetSetupInUse() != CONTROLLER_SETUP_GTA4 ) {
+		_FIX_RECON_DIR(DPadUp, DPadDown, LeftStickY);
+		_FIX_RECON_DIR(DPadLeft, DPadRight, LeftStickX);
+	}
 
 	return ReconState;
 
