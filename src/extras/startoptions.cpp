@@ -338,9 +338,9 @@ PrintPadFeedState(const PadFeedEvent &event)
 	float forwardSpeed = DotProduct(mover->GetMoveSpeed(), mover->GetForward());
 	// how far the camera looks away from where the player or the car points
 	float cameraTurn = CGeneral::LimitRadianAngle(TheCamera.GetForward().Heading() - mover->GetForward().Heading());
-	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d\n",
+	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d\n",
 		event.control, event.value, event.atMilliseconds, player->GetPedState(), player->GetWeapon()->m_eWeaponType, player->GetWeapon()->m_nAmmoTotal,
-		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY);
+		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY, (int)TheCamera.CarZoomIndicator);
 	// a test waits for these lines while the game still runs
 	fflush(stdout);
 }
