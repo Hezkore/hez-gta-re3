@@ -109,6 +109,7 @@ const int32 gaCarsToCollectIn60Seconds[] = { MI_CHEETAH, MI_TAXI, MI_ESPERANT, M
 
 int32 CGarages::BankVansCollected;
 bool CGarages::BombsAreFree;
+bool CGarages::bExtralessVehicleGlitch = false;
 bool CGarages::RespraysAreFree;
 int32 CGarages::CarsCollected;
 int32 CGarages::CarTypesCollected[TOTAL_COLLECTCARS_GARAGES];
@@ -1867,7 +1868,8 @@ CVehicle* CStoredCar::RestoreCar()
 #ifdef FIX_BUGS
 	CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 	assert(pModelInfo);
-	if (pModelInfo->m_numComps != 0)
+	// the original game also did this for a car without extras, and the next car made after it then got none
+	if (CGarages::bExtralessVehicleGlitch || pModelInfo->m_numComps != 0)
 #endif
 	{
 		CVehicleModelInfo::SetComponentsToUse(m_nVariationA, m_nVariationB);

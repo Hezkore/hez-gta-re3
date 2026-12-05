@@ -34,6 +34,7 @@
 #include "screendroplets.h"
 #include "Hud.h"
 #include "Radar.h"
+#include "Garages.h"
 
 // Menu screens array is at the bottom of the file.
 
@@ -199,6 +200,7 @@ void RestoreDefEnhancements(int8 action) {
 	// every enhancement is off by default, so the game plays as the original
 	CRadar::bShowAllShops = false;
 	CHud::bHideLargeAmmoCount = false;
+	CGarages::bExtralessVehicleGlitch = false;
 	#ifdef FREE_CAM
 		TheCamera.bFreeCam = false;
 		TheCamera.bHighVehicleCamera = false;
@@ -1027,6 +1029,7 @@ CMenuScreenCustom aScreens[MENUPAGES] = {
 		MENUACTION_CFO_SELECT,	"FEM_SHP", { new CCFOSelect((int8*)&CRadar::bShowAllShops, "Enhancements", "ShowAllShops", off_on, 2, false) },
 		MENUACTION_CFO_SELECT,	"FEM_HAC", { new CCFOSelect((int8*)&CHud::bHideLargeAmmoCount, "Enhancements", "HideLargeAmmoCount", off_on, 2, false) },
 		FREE_CAM_TOGGLE
+		MENUACTION_CFO_SELECT,	"FEM_XVG", { new CCFOSelect((int8*)&CGarages::bExtralessVehicleGlitch, "Enhancements", "ExtralessVehicleGlitch", off_on, 2, false) },
 		MENUACTION_CFO_DYNAMIC,	"FET_DEF", { new CCFODynamic(nil, nil, nil, nil, RestoreDefEnhancements) },
 		MENUACTION_CHANGEMENU,	"FEDS_TB", { nil, SAVESLOT_NONE, MENUPAGE_NONE },
 	},

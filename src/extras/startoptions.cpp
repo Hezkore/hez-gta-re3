@@ -10,6 +10,7 @@
 #include "Clock.h"
 #include "Collision.h"
 #include "Game.h"
+#include "Garages.h"
 #include "General.h"
 #include "ModelInfo.h"
 #include "Pad.h"
@@ -44,6 +45,8 @@ static int timeHours;
 static int timeMinutes;
 #ifdef DEBUG
 static char playerModelName[MODEL_NAME_SIZE];
+static char garageStoredCarName[CAR_NAME_SIZE];
+static char garageNextCarName[CAR_NAME_SIZE];
 #endif
 
 void
@@ -102,7 +105,7 @@ HasWaitingOptions(void)
 {
 	return cheats[0] != '\0' || carName[0] != '\0' || isTeleportWaiting || isTimeWaiting
 #ifdef DEBUG
-		|| playerModelName[0] != '\0'
+		|| playerModelName[0] != '\0' || garageStoredCarName[0] != '\0'
 #endif
 		;
 }
@@ -114,6 +117,16 @@ TypeCheats(void)
 	for ( char *c = cheats; *c; c++ )
 		CPad::GetPad(0)->AddToPCCheatString(*c);
 	cheats[0] = '\0';
+}
+
+static void
+PutPlayerInCar(CVehicle *vehicle)
+{
+	CPlayerPed *player = FindPlayerPed();
+	// a driver's weight presses on the car from where he stands, so from far away it rolls the car over
+	player->Teleport(vehicle->GetPosition());
+	player->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicle);
+	player->WarpPedIntoCar(vehicle);
 }
 
 static void
@@ -129,11 +142,7 @@ SpawnCarForPlayer(void)
 		debug("could not spawn the start car %s\n", carName);
 	else {
 		debug("spawned the start car %s\n", carName);
-		CPlayerPed *player = FindPlayerPed();
-		// a driver's weight presses on the car from where he stands, so from far away it rolls the car over
-		player->Teleport(vehicle->GetPosition());
-		player->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicle);
-		player->WarpPedIntoCar(vehicle);
+		PutPlayerInCar(vehicle);
 	}
 	carName[0] = '\0';
 }
@@ -166,6 +175,65 @@ ChangePlayerModel(void)
 	}
 	playerModelName[0] = '\0';
 }
+
+void
+StartOptions::SetGarageExtrasTest(const char *modelNames)
+{
+	const char *comma = strchr(modelNames, ',');
+	if ( comma == nil || comma == modelNames || comma[1] == '\0'
+	    || comma - modelNames >= CAR_NAME_SIZE || strlen(comma + 1) >= CAR_NAME_SIZE ) {
+		printf("-garageextras needs STORED,NEXT car names, not %s\n", modelNames);
+		return;
+	}
+	strncpy(garageStoredCarName, modelNames, comma - modelNames);
+	garageStoredCarName[comma - modelNames] = '\0';
+	strcpy(garageNextCarName, comma + 1);
+}
+
+static int32
+LoadCarModel(const char *name)
+{
+	int32 modelId;
+	CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(name, &modelId);
+	if ( modelInfo == nil || modelInfo->GetModelType() != MITYPE_VEHICLE )
+		return -1;
+	CStreaming::RequestModel(modelId, 0);
+	CStreaming::LoadAllRequestedModels(false);
+	return CStreaming::HasModelLoaded(modelId) ? modelId : -1;
+}
+
+static void
+TestGarageExtras(void)
+{
+	int32 storedId = LoadCarModel(garageStoredCarName);
+	int32 nextId = LoadCarModel(garageNextCarName);
+	if ( storedId < 0 || nextId < 0 )
+		printf("garage extras: could not load %s and %s\n", garageStoredCarName, garageNextCarName);
+	else {
+		// the same two steps a save garage takes when its door closes on a car and opens again
+		CVehicle *parked = new CAutomobile(storedId, RANDOM_VEHICLE);
+		CStoredCar storedCar;
+		storedCar.StoreCar(parked);
+		delete parked;
+		delete storedCar.RestoreCar();
+
+		CVehicle *next = SpawnCarOnNearestRoad(nextId);
+		if ( next == nil )
+			printf("garage extras: no road near the player for %s\n", garageNextCarName);
+		else {
+			// in the car, so the camera shows it
+			PutPlayerInCar(next);
+			printf("garage extras: glitch %d, stored %s has %d extras to pick from, next %s has %d and got %d,%d\n",
+				CGarages::bExtralessVehicleGlitch,
+				garageStoredCarName, ((CVehicleModelInfo *)CModelInfo::GetModelInfo(storedId))->m_numComps,
+				garageNextCarName, ((CVehicleModelInfo *)CModelInfo::GetModelInfo(nextId))->m_numComps,
+				next->m_aExtras[0], next->m_aExtras[1]);
+		}
+	}
+	// a test waits for this line while the game still runs
+	fflush(stdout);
+	garageStoredCarName[0] = '\0';
+}
 #endif
 
 void
@@ -191,6 +259,8 @@ StartOptions::Apply(void)
 #ifdef DEBUG
 	if ( playerModelName[0] != '\0' )
 		ChangePlayerModel();
+	if ( garageStoredCarName[0] != '\0' )
+		TestGarageExtras();
 #endif
 }
 
@@ -342,9 +412,9 @@ PrintPadFeedState(const PadFeedEvent &event)
 	float forwardSpeed = DotProduct(mover->GetMoveSpeed(), mover->GetForward());
 	// how far the camera looks away from where the player or the car points
 	float cameraTurn = CGeneral::LimitRadianAngle(TheCamera.GetForward().Heading() - mover->GetForward().Heading());
-	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d\n",
+	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d\n",
 		event.control, event.value, event.atMilliseconds, player->GetPedState(), player->GetWeapon()->m_eWeaponType, player->GetWeapon()->m_nAmmoTotal,
-		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY);
+		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY, (int)TheCamera.CarZoomIndicator);
 	// a test waits for these lines while the game still runs
 	fflush(stdout);
 }

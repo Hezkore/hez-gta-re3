@@ -17,6 +17,8 @@ namespace StartOptions
 	void FeedPad(void);
 	// -playermodel NAME gives the player a ped model, such as cop
 	void SetPlayerModel(const char *modelName);
+	// -garageextras STORED,NEXT stores and restores the car STORED as a save garage does, then makes the car NEXT and prints its extras
+	void SetGarageExtrasTest(const char *modelNames);
 #endif
 }
 
