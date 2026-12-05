@@ -207,6 +207,7 @@ public:
 	static int32 BankVansCollected;
 	static bool BombsAreFree;
 	static bool RespraysAreFree;
+	static bool bExtralessVehicleGlitch;
 	static int32 CarsCollected;
 	static int32 CarTypesCollected[TOTAL_COLLECTCARS_GARAGES];
 	static int32 CrushedCarId;

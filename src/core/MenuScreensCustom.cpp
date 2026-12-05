@@ -34,6 +34,7 @@
 #include "Particle.h"
 #include "screendroplets.h"
 #include "Radar.h"
+#include "Garages.h"
 
 // Menu screens array is at the bottom of the file.
 
@@ -180,6 +181,7 @@ void RestoreDefEnhancements(int8 action) {
 
 	// every enhancement is off by default, so the game plays as the original
 	CRadar::bMapArrowTurns = false;
+	CGarages::bExtralessVehicleGlitch = false;
 	#ifdef FREE_CAM
 		TheCamera.bFreeCam = false;
 		TheCamera.bHighVehicleCamera = false;
@@ -919,6 +921,7 @@ CMenuScreenCustom aScreens[] = {
 		DENSITY_SLIDERS
 		MENUACTION_CFO_SELECT,	"FEM_MAT", { new CCFOSelect((int8*)&CRadar::bMapArrowTurns, "Enhancements", "MapArrowTurns", off_on, 2, false) }, 0, 0, MENUALIGN_LEFT,
 		FREE_CAM_TOGGLE
+		MENUACTION_CFO_SELECT,	"FEM_XVG", { new CCFOSelect((int8*)&CGarages::bExtralessVehicleGlitch, "Enhancements", "ExtralessVehicleGlitch", off_on, 2, false) }, 0, 0, MENUALIGN_LEFT,
 		MENUACTION_CFO_DYNAMIC,	"FET_DEF", { new CCFODynamic(nil, nil, nil, nil, RestoreDefEnhancements) }, 320, 0, MENUALIGN_CENTER,
 		MENUACTION_GOBACK,		"FEDS_TB", {nil, SAVESLOT_NONE, MENUPAGE_NONE}, 320, 0, MENUALIGN_CENTER,
 	},
