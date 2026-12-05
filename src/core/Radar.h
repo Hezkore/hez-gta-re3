@@ -145,7 +145,6 @@ public:
 	static CSprite2d WaypointSprite;
 	static int TargetMarkerId;
 	static CVector TargetMarkerPos;
-	static bool bMapArrowTurns;
 
 	static void InitFrontEndMap();
 	static void DrawYouAreHereSprite(float, float);

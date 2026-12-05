@@ -62,8 +62,8 @@
 #endif
 
 #ifdef FREE_CAM
-	#define FREE_CAM_TOGGLE MENUACTION_CFO_SELECT, "FEC_FRC", { new CCFOSelect((int8*)&TheCamera.bFreeCam, "Display", "FreeCam", off_on, 2, false) }, \
-		MENUACTION_CFO_SELECT, "FEC_VCH", { new CCFOSelect((int8*)&TheCamera.bHighVehicleCamera, "Display", "VehicleCameraHeight", lowHigh, 2, false) },
+	#define FREE_CAM_TOGGLE MENUACTION_CFO_SELECT, "FEC_FRC", { new CCFOSelect((int8*)&TheCamera.bFreeCam, "Enhancements", "FreeCam", off_on, 2, false) }, \
+		MENUACTION_CFO_SELECT, "FEC_VCH", { new CCFOSelect((int8*)&TheCamera.bHighVehicleCamera, "Enhancements", "VehicleCameraHeight", lowHigh, 2, false) },
 #else
 	#define FREE_CAM_TOGGLE
 #endif
@@ -77,8 +77,8 @@
 #ifdef PED_CAR_DENSITY_SLIDERS
 	// 0.2f - 3.4f makes it possible to have 1.0f somewhere inbetween
 	#define DENSITY_SLIDERS \
-		MENUACTION_CFO_SLIDER, "FEM_PED", { new CCFOSlider(&CIniFile::PedNumberMultiplier, "Display", "PedDensity", 0.2f, 3.4f, PedDensityChange) }, \
-		MENUACTION_CFO_SLIDER, "FEM_CAR", { new CCFOSlider(&CIniFile::CarNumberMultiplier, "Display", "CarDensity", 0.2f, 3.4f, CarDensityChange) }, 
+		MENUACTION_CFO_SLIDER, "FEM_PED", { new CCFOSlider(&CIniFile::PedNumberMultiplier, "Enhancements", "PedDensity", 0.2f, 3.4f, PedDensityChange) }, \
+		MENUACTION_CFO_SLIDER, "FEM_CAR", { new CCFOSlider(&CIniFile::CarNumberMultiplier, "Enhancements", "CarDensity", 0.2f, 3.4f, CarDensityChange) }, 
 #else
 	#define DENSITY_SLIDERS 
 #endif
@@ -181,13 +181,6 @@ void RestoreDefDisplay(int8 action) {
 	#ifdef CUTSCENE_BORDERS_SWITCH
 		CMenuManager::m_PrefsCutsceneBorders = true;
 	#endif
-	#ifdef FREE_CAM
-		TheCamera.bFreeCam = false;
-		TheCamera.bHighVehicleCamera = false;
-	#endif
-	#ifdef PED_CAR_DENSITY_SLIDERS
-		CIniFile::LoadIniFile();
-	#endif
 	#ifdef GRAPHICS_MENU_OPTIONS // otherwise Frontend will handle those
 		CMenuManager::m_PrefsBrightness = 256;
 		CMenuManager::m_PrefsLOD = 1.8f;
@@ -204,11 +197,15 @@ void RestoreDefEnhancements(int8 action) {
 		return;
 
 	// every enhancement is off by default, so the game plays as the original
-	#ifdef MENU_MAP
-		CRadar::bMapArrowTurns = false;
-	#endif
 	CRadar::bShowAllShops = false;
 	CHud::bHideLargeAmmoCount = false;
+	#ifdef FREE_CAM
+		TheCamera.bFreeCam = false;
+		TheCamera.bHighVehicleCamera = false;
+	#endif
+	#ifdef PED_CAR_DENSITY_SLIDERS
+		CIniFile::LoadIniFile();
+	#endif
 	FrontEndMenuManager.SaveSettings();
 }
 
@@ -543,7 +540,6 @@ CMenuScreenCustom aScreens[MENUPAGES] = {
 	{ "FET_DIS", MENUPAGE_OPTIONS, MENUPAGE_OPTIONS, nil, nil,
 		MENUACTION_BRIGHTNESS,	"FED_BRI", { nil, SAVESLOT_NONE, MENUPAGE_DISPLAY_SETTINGS },
 		MENUACTION_DRAWDIST,	"FEM_LOD", { nil, SAVESLOT_NONE, MENUPAGE_DISPLAY_SETTINGS },
-		DENSITY_SLIDERS
 		MENUACTION_FRAMESYNC,	"FEM_VSC", { nil, SAVESLOT_NONE, MENUPAGE_DISPLAY_SETTINGS },
 		MENUACTION_CFO_SELECT,	"FEM_FRM", { new CCFOSelect((int8*)&CMenuManager::m_PrefsFrameLimiter, "Graphics", "FrameLimiter", frameLimitTexts, numFrameLimits, false) },
 		MENUACTION_CFO_SELECT,	"FEM_SMA", { new CCFOSelect(&CMenuManager::m_PrefsSmoothAnims, "Graphics", "SmoothAnimations", off_on, 2, false) },
@@ -559,7 +555,6 @@ CMenuScreenCustom aScreens[MENUPAGES] = {
 		ISLAND_LOADING_SELECTOR
 		DUALPASS_SELECTOR
 		CUTSCENE_BORDERS_TOGGLE
-		FREE_CAM_TOGGLE
 		POSTFX_SELECTORS
 		// re3.cpp inserts here pipeline selectors if neo/neo.txd exists and EXTENDED_PIPELINES defined
 		MENUACTION_RESTOREDEF,	"FET_DEF", { nil, SAVESLOT_NONE, MENUPAGE_DISPLAY_SETTINGS },
@@ -570,9 +565,7 @@ CMenuScreenCustom aScreens[MENUPAGES] = {
 	{ "FET_DIS", MENUPAGE_OPTIONS, MENUPAGE_OPTIONS, nil, nil,
 		MENUACTION_BRIGHTNESS,	"FED_BRI", { nil, SAVESLOT_NONE, MENUPAGE_DISPLAY_SETTINGS },
 		MENUACTION_DRAWDIST,	"FEM_LOD", { nil, SAVESLOT_NONE, MENUPAGE_DISPLAY_SETTINGS },
-		DENSITY_SLIDERS
 		CUTSCENE_BORDERS_TOGGLE
-		FREE_CAM_TOGGLE
 		MENUACTION_SUBTITLES,	"FED_SUB", { nil, SAVESLOT_NONE, MENUPAGE_DISPLAY_SETTINGS },
 		MENUACTION_CFO_SELECT,	"FEM_EHU", { new CCFOSelect((int8*)&CDraw::ms_bExtendHud, "Display", "ExtendHud", off_on, 2, false) },
 		MENUACTION_CFO_SELECT,	"FED_HUP", { new CCFOSelect(&CHud::HudPosition, "Display", "HudPosition", hudPositionTexts, ARRAY_SIZE(hudPositionTexts), false) },
@@ -1030,11 +1023,10 @@ CMenuScreenCustom aScreens[MENUPAGES] = {
 	{ "FET_ENH", MENUPAGE_OPTIONS, MENUPAGE_OPTIONS,
 		SETTINGS_SCREEN_LAYOUT, nil,
 
-#ifdef MENU_MAP
-		MENUACTION_CFO_SELECT,	"FEM_MAT", { new CCFOSelect((int8*)&CRadar::bMapArrowTurns, "Enhancements", "MapArrowTurns", off_on, 2, false) },
-#endif
+		DENSITY_SLIDERS
 		MENUACTION_CFO_SELECT,	"FEM_SHP", { new CCFOSelect((int8*)&CRadar::bShowAllShops, "Enhancements", "ShowAllShops", off_on, 2, false) },
 		MENUACTION_CFO_SELECT,	"FEM_HAC", { new CCFOSelect((int8*)&CHud::bHideLargeAmmoCount, "Enhancements", "HideLargeAmmoCount", off_on, 2, false) },
+		FREE_CAM_TOGGLE
 		MENUACTION_CFO_DYNAMIC,	"FET_DEF", { new CCFODynamic(nil, nil, nil, nil, RestoreDefEnhancements) },
 		MENUACTION_CHANGEMENU,	"FEDS_TB", { nil, SAVESLOT_NONE, MENUPAGE_NONE },
 	},
