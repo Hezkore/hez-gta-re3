@@ -9,6 +9,8 @@
 #include "Boat.h"
 #include "Camera.h"
 #include "Clock.h"
+#include "Game.h"
+#include "Timecycle.h"
 #include "General.h"
 #include "ModelInfo.h"
 #include "Pad.h"
@@ -204,6 +206,10 @@ void
 TeleportPlayer(CVector position, bool hasHeight)
 {
 	CEntity *player = FindPlayerEntity();
+	// the coordinates are on the main map, so a teleport from an interior leaves it
+	CGame::currArea = AREA_MAIN_MAP;
+	CTimeCycle::StopExtraColour(false);
+	CStreaming::RemoveBuildingsNotInArea(AREA_MAIN_MAP);
 	CStreaming::LoadScene(position);
 	CStreaming::LoadSceneCollision(position);
 	if ( !hasHeight )

@@ -17,6 +17,7 @@ struct CTrailMap
 	static CTrailMap Plain(float keep);
 	static CTrailMap Tinted(int32 r, int32 g, int32 b, int32 a);
 	CTrailMap Raised(float length) const;
+	CTrailMap Stepped(float length) const;
 	CTrailMap Then(const CTrailMap &next) const;
 	CTrailMap Capped(void) const;
 };
