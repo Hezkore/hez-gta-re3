@@ -68,6 +68,7 @@ void CTimer::Initialise(void)
 	suspendDepth = 0;
 	m_UserPause = false;
 	m_CodePause = false;
+	wasPausedLastFrame = false;
 	m_snTimeInMillisecondsNonClipped = 0;
 	m_snPreviousTimeInMilliseconds = 0;
 	m_snTimeInMilliseconds = 1;
