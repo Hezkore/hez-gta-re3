@@ -104,6 +104,21 @@ CTrailMap::Then(const CTrailMap &next) const
 	return map;
 }
 
+// The map for a rendered frame of length logical frames, where the shifted copy still
+// moves its whole shift. A short frame gives the copy that part of its share and leaves
+// the rest in place, so the copy moves as far in a logical frame at any frame rate
+CTrailMap
+CTrailMap::Stepped(float length) const
+{
+	CTrailMap map = *this;
+	float part = Min(length, 1.0f);
+	for(int i = 0; i < 3; i++){
+		map.keep2[i] = keep2[i]*part;
+		map.keep[i] = keep[i] + keep2[i] - map.keep2[i];
+	}
+	return map;
+}
+
 CTrailMap
 CTrailMap::Capped(void) const
 {
@@ -137,7 +152,6 @@ CTrail::CreateBuffer(int32 width, int32 height)
 	if(raster == nil)
 		return nil;
 	rw::Texture *buffer = rw::Texture::create(raster);
-	// a shift of part of a pixel blends its neighbours
 	buffer->setFilter(rw::Texture::LINEAR);
 	buffer->setAddressU(rw::Texture::CLAMP);
 	buffer->setAddressV(rw::Texture::CLAMP);
@@ -306,19 +320,20 @@ CTrail::ShowTrail(void)
 }
 
 // Draws the trail over the new frame on the screen. map and shift, in pixels, are for
-// one logical frame, and the trail is drawn for the length of this rendered frame, so
-// the shifted copy moves as far in the same time at any frame rate. A trail that missed
-// the last frame, for any reason, starts again from this one, instead of fading in old
-// pictures.
+// one logical frame, and the trail is drawn for the length of this rendered frame. The
+// shifted copy only moves whole pixels, since part of a pixel blends its neighbours, and
+// in a trail that feeds itself that blurs the picture more with every rendered frame.
+// A trail that missed the last frame, for any reason, starts again from this one,
+// instead of fading in old pictures.
 void
 CTrail::Render(RwCamera *cam, const CTrailMap &map, float shift)
 {
 	uint32 frame = CTimer::GetRenderFrameCounter();
 	bool isFresh = bHasTrail && frame == nTrailFrame + 1;
 	float length = CTimer::GetRenderFrameLength();
-	CTrailMap frameMap = isFresh ? map.Capped().Raised(length) : CTrailMap::Fresh();
+	CTrailMap frameMap = isFresh ? map.Capped().Raised(length).Stepped(length) : CTrailMap::Fresh();
 	TakeFrame(cam);
-	DrawTrail(cam, frameMap, shift*length);
+	DrawTrail(cam, frameMap, Floor(shift + 0.5f));
 	ShowTrail();
 	bHasTrail = true;
 	nTrailFrame = frame;

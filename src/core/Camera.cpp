@@ -564,11 +564,16 @@ CCamera::Process(void)
 	// Process Shake
 	float shakeStrength = m_fCamShakeForce - 0.28f*(CTimer::GetTimeInMilliseconds()-m_uiCamShakeStart)/1000.0f;
 	shakeStrength = Clamp(shakeStrength, 0.0f, 2.0f);
-	int shakeRand = CGeneral::GetRandomNumber();
+	// one spot for each logical frame, and the camera glides from the last spot to it,
+	// so the shake moves the same way and the motion blur smears it the same at any frame rate
+	static CVector shakeFrom(0.0f, 0.0f, 0.0f), shakeTo(0.0f, 0.0f, 0.0f);
+	if(CTimer::GetLogicalFramesPassed() != 0){
+		int shakeRand = CGeneral::GetRandomNumber();
+		shakeFrom = shakeTo;
+		shakeTo = CVector((shakeRand & 0xF) - 7, ((shakeRand & 0xF0) >> 4) - 7, ((shakeRand & 0xF00) >> 8) - 7);
+	}
 	float shakeOffset = shakeStrength*0.1f;
-	GetMatrix().GetPosition().x += shakeOffset * ((shakeRand & 0xF) - 7);
-	GetMatrix().GetPosition().y += shakeOffset * (((shakeRand & 0xF0) >> 4) - 7);
-	GetMatrix().GetPosition().z += shakeOffset * (((shakeRand & 0xF00) >> 8) - 7);
+	GetMatrix().GetPosition() += (shakeFrom + (shakeTo - shakeFrom)*CTimer::GetLogicalFrameFraction()) * shakeOffset;
 
 	if(shakeOffset > 0.0f && m_BlurType != MOTION_BLUR_SNIPER)
 		SetMotionBlurAlpha(Min((int)(shakeStrength*255.0f) + 25, 150));

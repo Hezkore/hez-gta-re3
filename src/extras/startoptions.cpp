@@ -9,6 +9,8 @@
 #include "Boat.h"
 #include "Camera.h"
 #include "Clock.h"
+#include "Game.h"
+#include "Timecycle.h"
 #include "Garages.h"
 #include "General.h"
 #include "ModelInfo.h"
@@ -45,6 +47,7 @@ static int timeMinutes;
 static char playerModelName[MODEL_NAME_SIZE];
 static char garageStoredCarName[CAR_NAME_SIZE];
 static char garageNextCarName[CAR_NAME_SIZE];
+static float heldShakeStrength;
 #endif
 
 void
@@ -234,9 +237,24 @@ TestGarageExtras(void)
 }
 #endif
 
+#ifdef DEBUG
+void
+StartOptions::SetShake(const char *strength)
+{
+	heldShakeStrength = atof(strength);
+	if ( heldShakeStrength <= 0.0f )
+		printf("-shake needs a strength above 0, such as 0.6 for an explosion, not %s\n", strength);
+}
+#endif
+
 void
 StartOptions::Apply(void)
 {
+#ifdef DEBUG
+	// a shake fades, so it starts again every frame
+	if ( heldShakeStrength > 0.0f && IsPlayerInControl() )
+		CamShakeNoPos(&TheCamera, heldShakeStrength);
+#endif
 	if ( !HasWaitingOptions() || !IsPlayerInControl() )
 		return;
 
@@ -324,6 +342,10 @@ void
 TeleportPlayer(CVector position, bool hasHeight)
 {
 	CEntity *player = FindPlayerEntity();
+	// the coordinates are on the main map, so a teleport from an interior such as the hotel leaves it
+	CGame::currArea = AREA_MAIN_MAP;
+	CTimeCycle::StopExtraColour(false);
+	CStreaming::RemoveBuildingsNotInArea(AREA_MAIN_MAP);
 	CStreaming::LoadScene(position);
 	CStreaming::LoadSceneCollision(position);
 	if ( !hasHeight )
