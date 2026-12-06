@@ -508,7 +508,11 @@ CameraSize(RwCamera * camera, RwRect * rect,
 		}
 
 		/* Figure out the view window */
+#ifdef FIX_BUGS
+		if ((videoMode.flags & rwVIDEOMODEEXCLUSIVE) || aspectRatio > 0.0f)
+#else
 		if (videoMode.flags & rwVIDEOMODEEXCLUSIVE)
+#endif
 		{
 			/* derive ratio from aspect ratio */
 			vw.x = viewWindow;
