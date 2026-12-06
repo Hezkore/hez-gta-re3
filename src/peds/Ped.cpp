@@ -33,6 +33,7 @@
 #include "Range2D.h"
 #include "Wanted.h"
 #include "SaveBuf.h"
+#include "startoptions.h"
 
 CPed *gapTempPedList[50];
 uint16 gnNumTempPedList;
@@ -4953,6 +4954,10 @@ CPed::Render(void)
 	}
 
 	CEntity::Render();
+#ifdef DEBUG
+	if(IsPlayer())
+		StartOptions::PrintDrawnPlayer(this);
+#endif
 
 #ifdef PED_SKIN
 	if(IsClumpSkinned(GetClump())){

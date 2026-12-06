@@ -1,5 +1,6 @@
 #pragma once
 
+class CPed;
 class CVehicle;
 class CVector;
 
@@ -21,6 +22,13 @@ namespace StartOptions
 	void SetGarageExtrasTest(const char *modelNames);
 	// -shake STRENGTH keeps the camera shaking, as an explosion of that strength does for a moment
 	void SetShake(const char *strength);
+	// -jackcar MODEL makes a car with a driver on the nearest road and sends the player to steal it
+	void SetCarToJack(const char *modelName);
+	// -stall MILLISECONDS holds every logical frame up, as slow loading does, so that several pass in one rendered frame
+	void SetStall(const char *milliseconds);
+	// -trackplayer prints where the body of the player is drawn, each time it is drawn
+	void TrackPlayer(void);
+	void PrintDrawnPlayer(CPed *player);
 #endif
 }
 

@@ -2,6 +2,10 @@
 
 #include <ctype.h>
 #include <math.h>
+#ifdef DEBUG
+#include <chrono>
+#include <thread>
+#endif
 
 #include "startoptions.h"
 #include "Automobile.h"
@@ -48,6 +52,9 @@ static char playerModelName[MODEL_NAME_SIZE];
 static char garageStoredCarName[CAR_NAME_SIZE];
 static char garageNextCarName[CAR_NAME_SIZE];
 static float heldShakeStrength;
+static char carToJackName[CAR_NAME_SIZE];
+static int stallMilliseconds;
+static bool isTrackingPlayer;
 #endif
 
 void
@@ -106,7 +113,7 @@ HasWaitingOptions(void)
 {
 	return cheats[0] != '\0' || carName[0] != '\0' || isTeleportWaiting || isTimeWaiting
 #ifdef DEBUG
-		|| playerModelName[0] != '\0' || garageStoredCarName[0] != '\0'
+		|| playerModelName[0] != '\0' || garageStoredCarName[0] != '\0' || carToJackName[0] != '\0'
 #endif
 		;
 }
@@ -247,6 +254,69 @@ StartOptions::SetShake(const char *strength)
 }
 #endif
 
+#ifdef DEBUG
+void
+StartOptions::SetCarToJack(const char *modelName)
+{
+	strncpy(carToJackName, modelName, CAR_NAME_SIZE - 1);
+	carToJackName[CAR_NAME_SIZE - 1] = '\0';
+}
+
+static void
+SendPlayerToJackCar(void)
+{
+	int32 modelId;
+	CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(carToJackName, &modelId);
+	CVehicle *vehicle = nil;
+	if ( modelInfo != nil && modelInfo->GetModelType() == MITYPE_VEHICLE )
+		vehicle = SpawnCarOnNearestRoad(modelId);
+
+	if ( vehicle == nil || vehicle->SetUpDriver() == nil )
+		printf("could not make the car to jack %s with a driver\n", carToJackName);
+	else {
+		printf("sending the player to jack the car %s\n", carToJackName);
+		// the driver of an abandoned car leaves it, so the car waits as traffic does
+		vehicle->SetStatus(STATUS_PHYSICS);
+		vehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+		vehicle->AutoPilot.m_nCruiseSpeed = 0;
+		FindPlayerPed()->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicle);
+	}
+	carToJackName[0] = '\0';
+}
+#endif
+
+#ifdef DEBUG
+void
+StartOptions::SetStall(const char *milliseconds)
+{
+	stallMilliseconds = atoi(milliseconds);
+	if ( stallMilliseconds <= 0 )
+		printf("-stall needs milliseconds above 0, such as 40, not %s\n", milliseconds);
+}
+
+void
+StartOptions::TrackPlayer(void)
+{
+	isTrackingPlayer = true;
+}
+
+// A rendered frame with no line has no player in it, and a body that jumps away for one line was drawn in the wrong place
+void
+StartOptions::PrintDrawnPlayer(CPed *player)
+{
+	if ( !isTrackingPlayer )
+		return;
+
+	CVector body = player->GetNodePosition(PED_MID);
+	CVector fromCar(0.0f, 0.0f, 0.0f);
+	if ( player->m_pMyVehicle )
+		fromCar = Invert(player->m_pMyVehicle->GetMatrix()) * body;
+	printf("player drawn in frame %u at %.3f of logical frame %u: ped state %d, in vehicle %d, body %.3f,%.3f,%.3f, from the car %.3f,%.3f,%.3f\n",
+		CTimer::GetRenderFrameCounter(), CTimer::GetLogicalFrameFraction(), CTimer::GetFrameCounter(),
+		player->m_nPedState, player->bInVehicle, body.x, body.y, body.z, fromCar.x, fromCar.y, fromCar.z);
+}
+#endif
+
 void
 StartOptions::Apply(void)
 {
@@ -254,6 +324,8 @@ StartOptions::Apply(void)
 	// a shake fades, so it starts again every frame
 	if ( heldShakeStrength > 0.0f && IsPlayerInControl() )
 		CamShakeNoPos(&TheCamera, heldShakeStrength);
+	if ( stallMilliseconds > 0 && IsPlayerInControl() )
+		std::this_thread::sleep_for(std::chrono::milliseconds(stallMilliseconds));
 #endif
 	if ( !HasWaitingOptions() || !IsPlayerInControl() )
 		return;
@@ -277,6 +349,8 @@ StartOptions::Apply(void)
 		ChangePlayerModel();
 	if ( garageStoredCarName[0] != '\0' )
 		TestGarageExtras();
+	if ( carToJackName[0] != '\0' )
+		SendPlayerToJackCar();
 #endif
 }
 
