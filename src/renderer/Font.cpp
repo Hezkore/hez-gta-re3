@@ -885,12 +885,26 @@ CFont::GetNumberLines(float xstart, float ystart, wchar *s)
 	return n;
 }
 
+// background padding is only scaled with the resolution under FIX_BUGS,
+// otherwise it stays at the original fixed pixel values.
+#ifdef FIX_BUGS
+#define FONT_PAD_X(a) SCREEN_SCALE_X(a)
+#define FONT_PAD_Y(a) SCREEN_SCALE_Y(a)
+#else
+#define FONT_PAD_X(a) (a)
+#define FONT_PAD_Y(a) (a)
+#endif
+
 void
 CFont::GetTextRect(CRect *rect, float xstart, float ystart, wchar *s)
 {
 	int numLines;
 	float x, y;
+#ifdef FIX_BUGS
+	float maxlength;	// this being an integer made scaling all weird
+#else
 	int16 maxlength;
+#endif
 	wchar *t;
 
 	maxlength = 0;
@@ -957,45 +971,45 @@ CFont::GetTextRect(CRect *rect, float xstart, float ystart, wchar *s)
 
 	if(Details.centre){
 		if(Details.backgroundOnlyText){
-			rect->left = xstart - maxlength/2 - 4.0f;
-			rect->right = xstart + maxlength/2 + 4.0f;
+			rect->left = xstart - maxlength/2 - FONT_PAD_X(4.0f);
+			rect->right = xstart + maxlength/2 + FONT_PAD_X(4.0f);
 #ifdef MORE_LANGUAGES
 			if (IsJapaneseFont()) {
-				rect->bottom = (32.0f * CFont::Details.scaleY / 2.75f + 2.0f * CFont::Details.scaleY) * numLines + ystart + (4.0f / 2.75f);
-				rect->top = ystart - (4.0f / 2.75f);
+				rect->bottom = (32.0f * CFont::Details.scaleY / 2.75f + 2.0f * CFont::Details.scaleY) * numLines + ystart + FONT_PAD_Y(4.0f / 2.75f);
+				rect->top = ystart - FONT_PAD_Y(4.0f / 2.75f);
 			} else {
 #endif
-				rect->bottom = (32.0f * CFont::Details.scaleY * 0.5f + 2.0f * CFont::Details.scaleY) * numLines + ystart + 2.0f;
-				rect->top = ystart - 2.0f;
+				rect->bottom = (32.0f * CFont::Details.scaleY * 0.5f + 2.0f * CFont::Details.scaleY) * numLines + ystart + FONT_PAD_Y(2.0f);
+				rect->top = ystart - FONT_PAD_Y(2.0f);
 #ifdef MORE_LANGUAGES
 			}
 #endif
 		}else{
-			rect->left = xstart - Details.centreSize*0.5f - 4.0f;
-			rect->right = xstart + Details.centreSize*0.5f + 4.0f;
+			rect->left = xstart - Details.centreSize*0.5f - FONT_PAD_X(4.0f);
+			rect->right = xstart + Details.centreSize*0.5f + FONT_PAD_X(4.0f);
 #ifdef MORE_LANGUAGES
 			if (IsJapaneseFont()) {
-				rect->bottom = (32.0f * CFont::Details.scaleY / 2.75f + 2.0f * CFont::Details.scaleY) * numLines + ystart + (4.0f / 2.75f);
-				rect->top = ystart - (4.0f / 2.75f);
+				rect->bottom = (32.0f * CFont::Details.scaleY / 2.75f + 2.0f * CFont::Details.scaleY) * numLines + ystart + FONT_PAD_Y(4.0f / 2.75f);
+				rect->top = ystart - FONT_PAD_Y(4.0f / 2.75f);
 			} else {
 #endif
-				rect->bottom = (32.0f * CFont::Details.scaleY * 0.5f + 2.0f * CFont::Details.scaleY) * numLines + ystart + 2.0f;
-				rect->top = ystart - 2.0f;
+				rect->bottom = (32.0f * CFont::Details.scaleY * 0.5f + 2.0f * CFont::Details.scaleY) * numLines + ystart + FONT_PAD_Y(2.0f);
+				rect->top = ystart - FONT_PAD_Y(2.0f);
 #ifdef MORE_LANGUAGES
 			}
 #endif
 		}
 	}else{
-		rect->left = xstart - 4.0f;
+		rect->left = xstart - FONT_PAD_X(4.0f);
 		rect->right = Details.wrapX;
 		// WTF?
-		rect->bottom = ystart - 4.0f + 4.0f;
+		rect->bottom = ystart - FONT_PAD_Y(4.0f) + FONT_PAD_Y(4.0f);
 #ifdef MORE_LANGUAGES
 		if (IsJapaneseFont())
-			rect->top = (32.0f * CFont::Details.scaleY / 2.75f + 2.0f * CFont::Details.scaleY) * numLines + ystart + 2.0f + (4.0f / 2.75f);
+			rect->top = (32.0f * CFont::Details.scaleY / 2.75f + 2.0f * CFont::Details.scaleY) * numLines + ystart + FONT_PAD_Y(2.0f) + FONT_PAD_Y(4.0f / 2.75f);
 		else
 #endif
-			rect->top = (32.0f * CFont::Details.scaleY * 0.5f + 2.0f * CFont::Details.scaleY) * numLines + ystart + 2.0f + 2.0f;
+			rect->top = (32.0f * CFont::Details.scaleY * 0.5f + 2.0f * CFont::Details.scaleY) * numLines + ystart + FONT_PAD_Y(2.0f) + FONT_PAD_Y(2.0f);
 	}
 }
 
