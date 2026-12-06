@@ -23,6 +23,8 @@
 #include <queue>
 #include <utility>
 
+#include "crossplatform.h"
+
 #ifdef MULTITHREADED_AUDIO
 #include <iostream>
 #include <thread>
@@ -42,10 +44,6 @@ std::queue<std::pair<IDecoder*, void*>> gStreamsToClose;
 #endif
 
 #include "sampman.h"
-
-#ifndef _WIN32
-#include "crossplatform.h"
-#endif
 
 /*
 As we ran onto an issue of having different volume levels for mono streams
@@ -1260,16 +1258,18 @@ bool CStream::Open(const char* filename, uint32 overrideSampleRate)
 // Be case-insensitive on linux (from https://github.com/OneSadCookie/fcaseopen/)
 #if !defined(_WIN32)
 	char *real = casepath(filename);
-	if (real) {
-		strcpy(m_aFilename, real);
-		free(real);
-	} else {
-#else
-	{
+	if (real)
+		filename = real;
 #endif
+	bool fits = strlen(filename) < sizeof(m_aFilename);
+	if (fits)
 		strcpy(m_aFilename, filename);
-	}
-		
+#if !defined(_WIN32)
+	free(real);
+#endif
+	if (!fits)
+		return false;
+
 	DEV("Stream %s\n", m_aFilename);
 
 	IDecoder *decoder;
