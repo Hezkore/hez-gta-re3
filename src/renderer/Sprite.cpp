@@ -38,13 +38,9 @@ CSprite::CalcScreenCoors(const RwV3d &in, RwV3d *out, float *outw, float *outh, 
 	float fovScale = fov / CDraw::GetFOV();
 
 #ifdef FIX_SPRITES
-    // original re3 fix: width comes from the screen height alone, so sprites get
-    // distorted on stretched aspect ratios
-    // *outw = CDraw::ms_bFixSprites ? (fovScale * recip * SCREEN_HEIGHT) : (fovScale * SCREEN_SCALE_AR(recip) * SCREEN_WIDTH);
-
-    // this new fix compensates for the window's pixel aspect differing from the render aspect
-    *outw = CDraw::ms_bFixSprites ? (fovScale * recip * SCREEN_HEIGHT * ((SCREEN_WIDTH / SCREEN_HEIGHT) / SCREEN_ASPECT_RATIO))
-                                  : (fovScale * SCREEN_SCALE_AR(recip) * SCREEN_WIDTH);
+	// this fix compensates for the window's pixel aspect differing from the render aspect
+	*outw = CDraw::ms_bFixSprites ? (fovScale * recip * SCREEN_HEIGHT * ((SCREEN_WIDTH / SCREEN_HEIGHT) / SCREEN_ASPECT_RATIO))
+		: (fovScale * SCREEN_SCALE_AR(recip) * SCREEN_WIDTH);
 #else
 	*outw = fovScale * SCREEN_SCALE_AR(recip) * SCREEN_WIDTH;
 #endif

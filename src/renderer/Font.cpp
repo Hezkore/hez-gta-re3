@@ -1003,7 +1003,7 @@ CFont::GetTextRect(CRect *rect, float xstart, float ystart, wchar *s)
 		rect->left = xstart - FONT_PAD_X(4.0f);
 		rect->right = Details.wrapX;
 		// WTF?
-		rect->bottom = ystart - FONT_PAD_Y(4.0f) + FONT_PAD_Y(4.0f);
+		rect->bottom = ystart; // the original code did ystart - 4.0f + 4.0f, which cancels out
 #ifdef MORE_LANGUAGES
 		if (IsJapaneseFont())
 			rect->top = (32.0f * CFont::Details.scaleY / 2.75f + 2.0f * CFont::Details.scaleY) * numLines + ystart + FONT_PAD_Y(2.0f) + FONT_PAD_Y(4.0f / 2.75f);
