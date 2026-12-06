@@ -163,6 +163,7 @@ rsPreInitCommandLine(RwChar *arg)
 	static const RwChar *OPTION_PAD = RWSTRING("-pad");
 	static const RwChar *OPTION_PLAYER_MODEL = RWSTRING("-playermodel");
 	static const RwChar *OPTION_GARAGE_EXTRAS = RWSTRING("-garageextras");
+	static const RwChar *OPTION_SHAKE = RWSTRING("-shake");
 #endif
 	static const RwChar *optionTakingValue = nil;
 	if( optionTakingValue )
@@ -188,6 +189,8 @@ rsPreInitCommandLine(RwChar *arg)
 			StartOptions::SetPlayerModel(arg);
 		else if( optionTakingValue == OPTION_GARAGE_EXTRAS )
 			StartOptions::SetGarageExtrasTest(arg);
+		else if( optionTakingValue == OPTION_SHAKE )
+			StartOptions::SetShake(arg);
 #endif
 		else
 			StartOptions::SetTeleport(arg);
@@ -234,6 +237,11 @@ rsPreInitCommandLine(RwChar *arg)
 	if( !strcmp(arg, OPTION_GARAGE_EXTRAS) )
 	{
 		optionTakingValue = OPTION_GARAGE_EXTRAS;
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_SHAKE) )
+	{
+		optionTakingValue = OPTION_SHAKE;
 		return TRUE;
 	}
 #endif

@@ -47,6 +47,7 @@ static int timeMinutes;
 static char playerModelName[MODEL_NAME_SIZE];
 static char garageStoredCarName[CAR_NAME_SIZE];
 static char garageNextCarName[CAR_NAME_SIZE];
+static float heldShakeStrength;
 #endif
 
 void
@@ -236,9 +237,24 @@ TestGarageExtras(void)
 }
 #endif
 
+#ifdef DEBUG
+void
+StartOptions::SetShake(const char *strength)
+{
+	heldShakeStrength = atof(strength);
+	if ( heldShakeStrength <= 0.0f )
+		printf("-shake needs a strength above 0, such as 0.6 for an explosion, not %s\n", strength);
+}
+#endif
+
 void
 StartOptions::Apply(void)
 {
+#ifdef DEBUG
+	// a shake fades, so it starts again every frame
+	if ( heldShakeStrength > 0.0f && IsPlayerInControl() )
+		CamShakeNoPos(&TheCamera, heldShakeStrength);
+#endif
 	if ( !HasWaitingOptions() || !IsPlayerInControl() )
 		return;
 

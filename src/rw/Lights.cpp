@@ -13,7 +13,13 @@
 RpLight *pAmbient;
 RpLight *pDirect;
 RpLight *pExtraDirectionals[4] = { nil };
+#ifdef FIX_BUGS
+// the strengths are fractions of 1, so as whole numbers a light at 0.9999 counts as 0
+// and loses its slot to one at 1.0, which flips from one frame to the next
+float LightStrengths[4];
+#else
 int LightStrengths[4];
+#endif
 int NumExtraDirLightsInWorld;
 
 RwRGBAReal AmbientLightColourForFrame;
@@ -189,7 +195,11 @@ void
 AddAnExtraDirectionalLight(RpWorld *world, float dirx, float diry, float dirz, float red, float green, float blue)
 {
 	float strength;
+#ifdef FIX_BUGS
+	float weakest;
+#else
 	int weakest;
+#endif
 	int i, n;
 	RwRGBAReal color;
 	RwV3d *dir;

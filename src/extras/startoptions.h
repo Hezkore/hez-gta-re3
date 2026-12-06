@@ -19,6 +19,8 @@ namespace StartOptions
 	void SetPlayerModel(const char *modelName);
 	// -garageextras STORED,NEXT stores and restores the car STORED as a save garage does, then makes the car NEXT and prints its extras
 	void SetGarageExtrasTest(const char *modelNames);
+	// -shake STRENGTH keeps the camera shaking, as an explosion of that strength does for a moment
+	void SetShake(const char *strength);
 #endif
 }
 
