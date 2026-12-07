@@ -1031,6 +1031,7 @@ extern bool gbRenderWorld2;
 		DebugMenuAddCmd("Game", "Toggle Comedy Controls", ToggleComedy);
 
 		DebugMenuAddVarBool8("Game", "Toggle popping heads on headshot", &CPed::bPopHeadsOnHeadshot, nil);
+		DebugMenuAddVarBool8("Game", "Godmode", &CPlayerPed::bGodMode, nil);
 
 #ifdef MISSION_SWITCHER
 		DebugMenuEntry *missionEntry;

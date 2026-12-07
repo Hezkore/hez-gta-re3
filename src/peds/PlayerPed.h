@@ -44,6 +44,8 @@ public:
 	static bool bDontAllowWeaponChange;
 #endif
 
+	static bool bGodMode;
+
 	CPlayerPed();
 	~CPlayerPed();
 	void SetMoveAnim() { };

@@ -618,12 +618,13 @@ CBoat::BlowUpCar(CEntity *culprit)
 	m_nBombTimer = 0;
 	TheCamera.CamShake(0.7f, GetPosition().x, GetPosition().y, GetPosition().z);
 
-	if(this == FindPlayerVehicle())
+	if(this == FindPlayerVehicle() && !FindPlayerPed()->IsInGodMode())
 		FindPlayerPed()->m_fHealth = 0.0f;	// kill player
 	if(pDriver){
 		CDarkel::RegisterKillByPlayer(pDriver, WEAPONTYPE_EXPLOSION);
 		pDriver->SetDead();
-		pDriver->FlagToDestroyWhenNextProcessed();
+		if(!pDriver->IsInGodMode())
+			pDriver->FlagToDestroyWhenNextProcessed();
 	}
 
 	bEngineOn = false;

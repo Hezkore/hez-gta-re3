@@ -167,6 +167,10 @@ rsPreInitCommandLine(RwChar *arg)
 	static const RwChar *OPTION_JACK_CAR = RWSTRING("-jackcar");
 	static const RwChar *OPTION_STALL = RWSTRING("-stall");
 	static const RwChar *OPTION_TRACK_PLAYER = RWSTRING("-trackplayer");
+	static const RwChar *OPTION_PLAYER_STATE = RWSTRING("-playerstate");
+	static const RwChar *OPTION_GOD_MODE = RWSTRING("-godmode");
+	static const RwChar *OPTION_BLOW_UP_CAR = RWSTRING("-blowupcar");
+	static const RwChar *OPTION_MOVE_CAR = RWSTRING("-movecar");
 #endif
 	static const RwChar *optionTakingValue = nil;
 	if( optionTakingValue )
@@ -198,6 +202,8 @@ rsPreInitCommandLine(RwChar *arg)
 			StartOptions::SetCarToJack(arg);
 		else if( optionTakingValue == OPTION_STALL )
 			StartOptions::SetStall(arg);
+		else if( optionTakingValue == OPTION_MOVE_CAR )
+			StartOptions::SetStartCarPosition(arg);
 #endif
 		else
 			StartOptions::SetTeleport(arg);
@@ -264,6 +270,26 @@ rsPreInitCommandLine(RwChar *arg)
 	if( !strcmp(arg, OPTION_TRACK_PLAYER) )
 	{
 		StartOptions::TrackPlayer();
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_PLAYER_STATE) )
+	{
+		StartOptions::PrintPlayerState();
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_GOD_MODE) )
+	{
+		StartOptions::SetGodMode();
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_BLOW_UP_CAR) )
+	{
+		StartOptions::BlowUpStartCar();
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_MOVE_CAR) )
+	{
+		optionTakingValue = OPTION_MOVE_CAR;
 		return TRUE;
 	}
 #endif

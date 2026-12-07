@@ -29,6 +29,14 @@ namespace StartOptions
 	// -trackplayer prints where the body of the player is drawn, each time it is drawn
 	void TrackPlayer(void);
 	void PrintDrawnPlayer(CPed *player);
+	// -playerstate prints the ped state of the player each time it changes or he is moved far
+	void PrintPlayerState(void);
+	// -godmode starts with the Godmode choice of the debug menu on
+	void SetGodMode(void);
+	// -blowupcar blows the start car up with the player in it
+	void BlowUpStartCar(void);
+	// -movecar X,Y,Z moves the start car with the player in it, such as over water
+	void SetStartCarPosition(const char *coordinates);
 #endif
 }
 

@@ -2071,6 +2071,9 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		player->AnnoyPlayerPed(false);
 	}
 
+	if (IsInGodMode())
+		return false;
+
 	if (DyingOrDead())
 		return false;
 
@@ -2674,6 +2677,9 @@ CPed::SpawnFlyingComponent(int pedNode, int8 direction)
 void
 CPed::ApplyHeadShot(eWeaponType weaponType, CVector pos, bool evenOnPlayer)
 {
+	if (IsInGodMode())
+		return;
+
 	CVector pos2 = CVector(
 		pos.x,
 		pos.y,
