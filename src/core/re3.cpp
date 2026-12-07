@@ -1101,6 +1101,7 @@ extern bool gbRenderWorld2;
 		DebugMenuAddCmd("Game", "Place Car on Road", PlaceOnRoad);
 		DebugMenuAddCmd("Game", "Switch car collision", SwitchCarCollision);
 		DebugMenuAddCmd("Game", "Toggle Comedy Controls", ToggleComedy);
+		DebugMenuAddVarBool8("Game", "Godmode", &CPlayerPed::bGodMode, nil);
 
 
 #ifdef MISSION_SWITCHER

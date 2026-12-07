@@ -133,6 +133,7 @@ public:
 	static float GetWorldY(int y) { return y*SECTOR_SIZE_Y + WORLD_MIN_Y; }
 
 	static void RemoveEntityInsteadOfProcessingIt(CEntity* ent);
+	static void TeleportPedToClosestPedNode(CPed *ped);
 	static void RemoveFallenPeds();
 	static void RemoveFallenCars();
 
