@@ -30,6 +30,8 @@
 #define TELEPORT_ALL_VALUES 3
 #define HOURS_PER_DAY 24
 #define MINUTES_PER_HOUR 60
+// further than a player walks or drives in one frame, so only a teleport or a new start passes it
+#define PRINTED_MOVE_METRES 20.0f
 
 static char cheats[CHEATS_SIZE];
 static char carName[CAR_NAME_SIZE];
@@ -39,6 +41,15 @@ static CVector teleportPosition;
 static bool isTimeWaiting;
 static int timeHours;
 static int timeMinutes;
+#ifdef DEBUG
+static bool isPrintingPlayerState;
+static int printedPedState = -1;
+static bool printedInVehicle;
+static CVector printedPosition;
+static bool isStartCarBlownUp;
+static bool isStartCarMoved;
+static CVector startCarPosition;
+#endif
 
 void
 StartOptions::AddCheat(const char *cheat)
@@ -118,13 +129,74 @@ SpawnCarForPlayer(void)
 		player->Teleport(vehicle->GetPosition());
 		player->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicle);
 		player->WarpPedIntoCar(vehicle);
+#ifdef DEBUG
+		if ( isStartCarMoved )
+			vehicle->Teleport(startCarPosition);
+		if ( isStartCarBlownUp )
+			vehicle->BlowUpCar(nil);
+#endif
 	}
 	carName[0] = '\0';
 }
 
+#ifdef DEBUG
+void
+StartOptions::PrintPlayerState(void)
+{
+	isPrintingPlayerState = true;
+}
+
+static void
+PrintChangedPlayerState(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if ( player == nil )
+		return;
+
+	CVector position = player->GetPosition();
+	if ( player->m_nPedState == printedPedState && player->bInVehicle == printedInVehicle
+		&& (position - printedPosition).Magnitude() < PRINTED_MOVE_METRES )
+		return;
+
+	printedPedState = player->m_nPedState;
+	printedInVehicle = player->bInVehicle;
+	printedPosition = position;
+	printf("player state %d, in vehicle %d, health %.0f, at %.1f,%.1f,%.1f\n",
+		printedPedState, printedInVehicle, player->m_fHealth, position.x, position.y, position.z);
+	// a test waits for these lines while the game still runs
+	fflush(stdout);
+}
+
+void
+StartOptions::SetGodMode(void)
+{
+	CPlayerPed::bGodMode = true;
+}
+
+void
+StartOptions::BlowUpStartCar(void)
+{
+	isStartCarBlownUp = true;
+}
+
+void
+StartOptions::SetStartCarPosition(const char *coordinates)
+{
+	if ( sscanf(coordinates, "%f,%f,%f", &startCarPosition.x, &startCarPosition.y, &startCarPosition.z) != TELEPORT_ALL_VALUES ) {
+		printf("-movecar needs x,y,z, not %s\n", coordinates);
+		return;
+	}
+	isStartCarMoved = true;
+}
+#endif
+
 void
 StartOptions::Apply(void)
 {
+#ifdef DEBUG
+	if ( isPrintingPlayerState )
+		PrintChangedPlayerState();
+#endif
 	if ( (cheats[0] == '\0' && carName[0] == '\0' && !isTeleportWaiting && !isTimeWaiting) || !IsPlayerInControl() )
 		return;
 

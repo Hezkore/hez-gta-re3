@@ -1555,6 +1555,17 @@ CWorld::RemoveEntityInsteadOfProcessingIt(CEntity *ent)
 }
 
 void
+CWorld::TeleportPedToClosestPedNode(CPed *ped)
+{
+	int closestNode = ThePaths.FindNodeClosestToCoors(ped->GetPosition(), PATH_PED,
+	                                                  999999.9f, false, false);
+	CVector newPos = ThePaths.m_pathNodes[closestNode].GetPosition();
+	newPos.z += 2.0f;
+	ped->Teleport(newPos);
+	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+}
+
+void
 CWorld::RemoveFallenPeds(void)
 {
 	int poolSize = CPools::GetPedPool()->GetSize();
@@ -1563,12 +1574,7 @@ CWorld::RemoveFallenPeds(void)
 		if(ped) {
 			if(ped->GetPosition().z < MAP_Z_LOW_LIMIT) {
 				if(ped->CharCreatedBy != RANDOM_CHAR || ped->IsPlayer()) {
-					int closestNode = ThePaths.FindNodeClosestToCoors(ped->GetPosition(), PATH_PED,
-					                                                  999999.9f, false, false);
-					CVector newPos = ThePaths.m_pathNodes[closestNode].GetPosition();
-					newPos.z += 2.0f;
-					ped->Teleport(newPos);
-					ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+					TeleportPedToClosestPedNode(ped);
 				} else {
 					CPopulation::RemovePed(ped);
 				}

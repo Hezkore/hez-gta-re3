@@ -56,6 +56,8 @@ public:
 	static bool bDebugPlayerInfo;
 #endif
 
+	static bool bGodMode;
+
 	CPlayerPed();
 	~CPlayerPed();
 	void SetMoveAnim() { };

@@ -159,6 +159,12 @@ rsPreInitCommandLine(RwChar *arg)
 	static const RwChar *OPTION_SPAWN_CAR = RWSTRING("-spawncar");
 	static const RwChar *OPTION_TELEPORT = RWSTRING("-teleport");
 	static const RwChar *OPTION_TIME = RWSTRING("-time");
+#ifdef DEBUG
+	static const RwChar *OPTION_PLAYER_STATE = RWSTRING("-playerstate");
+	static const RwChar *OPTION_GOD_MODE = RWSTRING("-godmode");
+	static const RwChar *OPTION_BLOW_UP_CAR = RWSTRING("-blowupcar");
+	static const RwChar *OPTION_MOVE_CAR = RWSTRING("-movecar");
+#endif
 	static const RwChar *optionTakingValue = nil;
 	if( optionTakingValue )
 	{
@@ -176,6 +182,10 @@ rsPreInitCommandLine(RwChar *arg)
 			StartOptions::SetCar(arg);
 		else if( optionTakingValue == OPTION_TIME )
 			StartOptions::SetTime(arg);
+#ifdef DEBUG
+		else if( optionTakingValue == OPTION_MOVE_CAR )
+			StartOptions::SetStartCarPosition(arg);
+#endif
 		else
 			StartOptions::SetTeleport(arg);
 
@@ -207,6 +217,28 @@ rsPreInitCommandLine(RwChar *arg)
 		optionTakingValue = OPTION_TIME;
 		return TRUE;
 	}
+#ifdef DEBUG
+	if( !strcmp(arg, OPTION_PLAYER_STATE) )
+	{
+		StartOptions::PrintPlayerState();
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_GOD_MODE) )
+	{
+		StartOptions::SetGodMode();
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_BLOW_UP_CAR) )
+	{
+		StartOptions::BlowUpStartCar();
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_MOVE_CAR) )
+	{
+		optionTakingValue = OPTION_MOVE_CAR;
+		return TRUE;
+	}
+#endif
 
 	if( !strcmp(arg, RWSTRING("-vms")) )
 	{
