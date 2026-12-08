@@ -545,6 +545,8 @@ public:
 #ifdef FREE_CAM
 	static bool bFreeCam;
 #endif
+	static void RequestPlayerTeleport(const CVector &target);
+	static void ApplyPlayerTeleport(void);
 
 	// High level and misc
 	CCamera(void);

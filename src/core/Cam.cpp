@@ -3948,7 +3948,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 		Source.z = -450.0f;
 
 	if(CPad::GetPad(1)->GetRightShoulder2JustDown() || KEYJUSTDOWN(rsENTER))
-		FindPlayerEntity()->Teleport(Source);
+		CCamera::RequestPlayerTeleport(Source);
 
 	// stay inside sectors
 	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
@@ -4015,7 +4015,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 		Source.z = -450.0f;
 
 	if(CPad::GetPad(1)->GetRightShoulder2JustDown())
-		FindPlayerEntity()->Teleport(Source);
+		CCamera::RequestPlayerTeleport(Source);
 
 	// stay inside sectors
 	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
@@ -4091,7 +4091,7 @@ CCam::Process_Editor(const CVector&, float, float, float)
 		Source.z = -450.0f;
 
 	if(CPad::GetPad(1)->GetRightShoulder2JustDown())
-		FindPlayerEntity()->Teleport(Source);
+		CCamera::RequestPlayerTeleport(Source);
 
 	// stay inside sectors
 	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
