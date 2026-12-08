@@ -66,6 +66,8 @@ bool CCamera::m_bUseMouse3rdPerson = true;
 bool CCamera::m_bUseMouse3rdPerson = false;
 #endif
 bool bDidWeProcessAnyCinemaCam;
+static bool bPlayerTeleportRequested;
+static CVector PlayerTeleportTarget;
 
 #ifdef IMPROVED_CAMERA
 #define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
@@ -97,6 +99,7 @@ CCamera::Init(void)
 	float fMouseAccelVertical = m_fMouseAccelVertical;
 #endif
 
+	bPlayerTeleportRequested = false;
 	m_bCycleCamModeUp = false;
 	m_bCycleCamModeDown = false;
 	m_bToggleWorldViewer = false;
@@ -264,6 +267,29 @@ CCamera::UpdateAverageSpeed(void)
 		m_iNumFramesSoFar = 0;
 	}
 	m_PreviousCameraPosition = GetPosition();
+}
+
+// The camera runs after the moving entities are put where they are drawn between
+// logical frames, and that drawn place is thrown away before the next logical frame.
+// So the debug cameras only ask for the teleport, and it is done in the logical frame.
+void
+CCamera::RequestPlayerTeleport(const CVector &target)
+{
+	PlayerTeleportTarget = target;
+	bPlayerTeleportRequested = true;
+}
+
+void
+CCamera::ApplyPlayerTeleport(void)
+{
+	CEntity *player;
+
+	if(!bPlayerTeleportRequested)
+		return;
+	bPlayerTeleportRequested = false;
+	player = FindPlayerEntity();
+	if(player)
+		player->Teleport(PlayerTeleportTarget);
 }
 
 void
