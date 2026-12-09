@@ -4055,17 +4055,36 @@ CMenuManager::PrintStats()
 	CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X * 0.7), MENU_Y(MENU_TEXT_SIZE_Y * 0.9)); // second mulipliers are double, idk why
 	float nextYChange, y, alphaMult;
 
-	// Scroll stats with mouse
+#ifdef FIX_BUGS
+	// The gap after the last row is as long at every resolution
+	float listHeight = MENU_Y((STATS_ROW_HEIGHT + rowNum) * (STATS_ROW_HEIGHT - 1));
+#else
+	float listHeight = (MENU_Y(STATS_ROW_HEIGHT) + rowNum) * MENU_Y(STATS_ROW_HEIGHT - 1);
+#endif
+
+	// Scroll stats with mouse, or with up and down
 #ifdef SCROLLABLE_STATS_PAGE
 	static float scrollY = 0;
 	static uint32 lastChange = m_nScreenChangeDelayTimer;
+	uint32 now = CTimer::GetTimeInMillisecondsPauseMode();
 	if (CPad::GetPad(0)->GetLeftMouse()) {
 		scrollY += (m_nMouseOldPosY - m_nMousePosY);
-		lastChange = CTimer::GetTimeInMillisecondsPauseMode();
 	} else {
-		scrollY += MENU_Y(STATS_SLIDE_Y_PER_SECOND) / 1000.0f * (CTimer::GetTimeInMillisecondsPauseMode() - lastChange);
-		lastChange = CTimer::GetTimeInMillisecondsPauseMode();
+		// Like in VC
+		float slideYPerSecond = STATS_SLIDE_Y_PER_SECOND;
+		if (CPad::GetPad(0)->GetUp() || CPad::GetPad(0)->GetDPadUp() || CPad::GetPad(0)->GetAnalogueUpDown() < 0)
+			slideYPerSecond = -STATS_SCROLL_Y_PER_SECOND;
+		else if (CPad::GetPad(0)->GetDown() || CPad::GetPad(0)->GetDPadDown() || CPad::GetPad(0)->GetAnalogueUpDown() > 0)
+			slideYPerSecond = STATS_SCROLL_Y_PER_SECOND;
+		scrollY += MENU_Y(slideYPerSecond) / 1000.0f * (now - lastChange);
 	}
+	lastChange = now;
+
+	// The list goes round, so scrolling up from its start shows its end
+	while (scrollY < 0.0f)
+		scrollY += listHeight;
+	while (scrollY >= listHeight)
+		scrollY -= listHeight;
 #else
 	// MENU_Y(30.0f) per second
 	float scrollY = MENU_Y(STATS_SLIDE_Y_PER_SECOND) * (CTimer::GetTimeInMillisecondsPauseMode() - m_nScreenChangeDelayTimer) / 1000.0f;
@@ -4074,7 +4093,7 @@ CMenuManager::PrintStats()
 	for (int row = 0; row < rowNum; ++row) {
 		// Put just got hidden text at the top back to the bottom, in circular fashion
 		for (y = MENU_Y(STATS_ROW_HEIGHT - 1) * row + SCREEN_HEIGHT - scrollY; MENU_Y(STATS_PUT_BACK_TO_BOTTOM_Y) > y; y += nextYChange) {
-			nextYChange = (MENU_Y(STATS_ROW_HEIGHT) + rowNum) * MENU_Y(STATS_ROW_HEIGHT - 1);
+			nextYChange = listHeight;
 		}
 
 		// If it's still on screen
@@ -4363,7 +4382,9 @@ CMenuManager::ProcessButtonPresses(void)
 		}
 #endif
 	} else {
-		if (CPad::GetPad(0)->GetDownJustDown() || CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown()) {
+		if (m_nCurrScreen == MENUPAGE_STATS) {
+			// Up and down scroll the stats, see PrintStats
+		} else if (CPad::GetPad(0)->GetDownJustDown() || CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown()) {
 			m_bShowMouse = false;
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 			goDown = true;

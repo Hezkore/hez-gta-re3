@@ -359,7 +359,7 @@ enum Config {
 #		define PAD_VIBRATION		// only XInput and the Switch can shake the pad
 #	endif
 
-#	define SCROLLABLE_STATS_PAGE	// only draggable by mouse atm
+#	define SCROLLABLE_STATS_PAGE	// draggable by mouse, scrolled by up and down
 #	define TRIANGLE_BACK_BUTTON
 //#	define CIRCLE_BACK_BUTTON
 //#	define PS2_LIKE_MENU	// An effort to recreate PS2 menu, cycling through tabs, different bg etc.
