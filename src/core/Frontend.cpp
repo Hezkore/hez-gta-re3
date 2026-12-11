@@ -4365,7 +4365,12 @@ CMenuManager::UserInput(void)
 				optionSelected = true;
 			}
 		} else {
-			if (CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
+			if (CPad::GetPad(0)->GetEnterJustDown() || (CPad::GetPad(0)->GetCrossJustDown()
+#ifdef MAP_ENHANCEMENTS
+				// on the map cross places the waypoint, and picking BACK as well would close the map
+				&& m_nCurrScreen != MENUPAGE_MAP
+#endif
+				)) {
 				m_bShowMouse = false;
 				optionSelected = true;
 			}

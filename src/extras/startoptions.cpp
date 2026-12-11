@@ -9,6 +9,7 @@
 #include "Boat.h"
 #include "Camera.h"
 #include "Clock.h"
+#include "Frontend.h"
 #include "Game.h"
 #include "Timecycle.h"
 #include "Garages.h"
@@ -17,6 +18,7 @@
 #include "Pad.h"
 #include "PathFind.h"
 #include "PlayerPed.h"
+#include "Radar.h"
 #include "Streaming.h"
 #include "Timer.h"
 #include "Wanted.h"
@@ -489,6 +491,17 @@ StartOptions::SetPadFeed(const char *events)
 	}
 }
 
+// -1 with no waypoint on the map
+static int
+GetMapMarker(void)
+{
+#ifdef MAP_ENHANCEMENTS
+	return CRadar::TargetMarkerId;
+#else
+	return -1;
+#endif
+}
+
 static void
 PrintPadFeedState(const PadFeedEvent &event)
 {
@@ -498,9 +511,10 @@ PrintPadFeedState(const PadFeedEvent &event)
 	float forwardSpeed = DotProduct(mover->GetMoveSpeed(), mover->GetForward());
 	// how far the camera looks away from where the player or the car points
 	float cameraTurn = CGeneral::LimitRadianAngle(TheCamera.GetForward().Heading() - mover->GetForward().Heading());
-	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d\n",
+	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d, menu page %d, map marker %d\n",
 		event.control, event.value, event.atMilliseconds, player->GetPedState(), player->GetWeapon()->m_eWeaponType, player->GetWeapon()->m_nAmmoTotal,
-		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY, (int)TheCamera.CarZoomIndicator);
+		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY, (int)TheCamera.CarZoomIndicator,
+		FrontEndMenuManager.m_bMenuActive ? FrontEndMenuManager.m_nCurrScreen : MENUPAGE_NONE, GetMapMarker());
 	// a test waits for these lines while the game still runs
 	fflush(stdout);
 }
