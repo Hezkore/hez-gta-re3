@@ -5896,12 +5896,13 @@ CMenuManager::PrintMap(void)
 	}
 
 #ifdef MAP_ENHANCEMENTS
-	if (m_nMenuFadeAlpha != 255 && !m_bShowMouse) {
-		mapCrosshair.x = SCREEN_WIDTH / 2;
-		mapCrosshair.y = SCREEN_HEIGHT / 2;
-	} else if (m_bShowMouse) {
+	// the crosshair follows the pointer, and sits in the middle while keys or a pad hide the pointer
+	if (m_bShowMouse) {
 		mapCrosshair.x = m_nMousePosX;
 		mapCrosshair.y = m_nMousePosY;
+	} else {
+		mapCrosshair.x = SCREEN_WIDTH / 2;
+		mapCrosshair.y = SCREEN_HEIGHT / 2;
 	}
 
 	CSprite2d::DrawRect(CRect(mapCrosshair.x - MENU_X(1.0f), 0.0f,

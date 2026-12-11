@@ -502,6 +502,21 @@ GetMapMarker(void)
 #endif
 }
 
+#ifdef MAP_ENHANCEMENTS
+extern CVector2D mapCrosshair;
+#endif
+
+// how far the map crosshair is from the middle of the screen
+static CVector2D
+GetMapCrosshairOffset(void)
+{
+#ifdef MAP_ENHANCEMENTS
+	return CVector2D(mapCrosshair.x - SCREEN_WIDTH / 2, mapCrosshair.y - SCREEN_HEIGHT / 2);
+#else
+	return CVector2D(0.0f, 0.0f);
+#endif
+}
+
 static void
 PrintPadFeedState(const PadFeedEvent &event)
 {
@@ -511,10 +526,10 @@ PrintPadFeedState(const PadFeedEvent &event)
 	float forwardSpeed = DotProduct(mover->GetMoveSpeed(), mover->GetForward());
 	// how far the camera looks away from where the player or the car points
 	float cameraTurn = CGeneral::LimitRadianAngle(TheCamera.GetForward().Heading() - mover->GetForward().Heading());
-	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d, menu page %d, map marker %d\n",
+	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d, menu page %d, map marker %d, map crosshair %.0f,%.0f\n",
 		event.control, event.value, event.atMilliseconds, player->GetPedState(), player->GetWeapon()->m_eWeaponType, player->GetWeapon()->m_nAmmoTotal,
 		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY, (int)TheCamera.CarZoomIndicator,
-		FrontEndMenuManager.m_bMenuActive ? FrontEndMenuManager.m_nCurrScreen : MENUPAGE_NONE, GetMapMarker());
+		FrontEndMenuManager.m_bMenuActive ? FrontEndMenuManager.m_nCurrScreen : MENUPAGE_NONE, GetMapMarker(), GetMapCrosshairOffset().x, GetMapCrosshairOffset().y);
 	// a test waits for these lines while the game still runs
 	fflush(stdout);
 }
