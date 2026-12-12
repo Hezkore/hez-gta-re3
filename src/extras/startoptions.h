@@ -29,6 +29,8 @@ namespace StartOptions
 	void BlowUpStartCar(void);
 	// -movecar X,Y,Z moves the start car with the player in it, such as over water
 	void SetStartCarPosition(const char *coordinates);
+	// -killseen kills every ped on screen near the player once a second and prints the count, as a rampage would
+	void KillSeenPeds(void);
 #endif
 }
 

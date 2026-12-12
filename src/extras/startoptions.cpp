@@ -18,6 +18,7 @@
 #include "Pad.h"
 #include "PathFind.h"
 #include "PlayerPed.h"
+#include "Pools.h"
 #include "Radar.h"
 #include "Streaming.h"
 #include "Timer.h"
@@ -38,6 +39,9 @@
 #define MINUTES_PER_HOUR 60
 // further than a player walks or drives in one frame, so only a teleport or a new start passes it
 #define PRINTED_MOVE_METRES 20.0f
+#define KILL_SEEN_METRES 30.0f
+#define KILL_SEEN_INTERVAL_MS 1000
+#define KILL_SEEN_DAMAGE 1000.0f
 
 static char cheats[CHEATS_SIZE];
 static char carName[CAR_NAME_SIZE];
@@ -58,6 +62,11 @@ static bool printedInVehicle;
 static CVector printedPosition;
 static bool isStartCarBlownUp;
 static bool isStartCarMoved;
+static bool isKillingSeenPeds;
+static uint32 lastSeenKillTime;
+static int seenKillRounds;
+static int killedPeds;
+static int killedGangPeds;
 static CVector startCarPosition;
 #endif
 
@@ -313,6 +322,46 @@ StartOptions::SetStartCarPosition(const char *coordinates)
 	}
 	isStartCarMoved = true;
 }
+
+void
+StartOptions::KillSeenPeds(void)
+{
+	isKillingSeenPeds = true;
+}
+
+// What a player on a rampage does, so the count says how fast new peds come to a player who stands still
+static void
+KillPedsOnScreen(void)
+{
+	if ( CTimer::GetTimeInMilliseconds() - lastSeenKillTime < KILL_SEEN_INTERVAL_MS )
+		return;
+	lastSeenKillTime = CTimer::GetTimeInMilliseconds();
+
+	int livingPeds = 0;
+	for ( int i = CPools::GetPedPool()->GetSize() - 1; i >= 0; i-- ) {
+		CPed *ped = CPools::GetPedPool()->GetSlot(i);
+		if ( ped == nil || ped->IsPlayer() || ped->DyingOrDead() )
+			continue;
+
+		livingPeds++;
+		if ( !ped->GetIsOnScreen() || (ped->GetPosition() - FindPlayerCoors()).Magnitude() > KILL_SEEN_METRES )
+			continue;
+
+		ped->InflictDamage(nil, WEAPONTYPE_UZI, KILL_SEEN_DAMAGE, PEDPIECE_TORSO, 0);
+		// a ped in a car, or one only the player may hurt, takes no damage
+		if ( ped->m_fHealth > 0.0f )
+			continue;
+
+		killedPeds++;
+		if ( ped->IsGangMember() )
+			killedGangPeds++;
+		livingPeds--;
+	}
+	printf("kill seen round %d: killed %d peds, %d of them gang members, %d peds live on\n",
+		++seenKillRounds, killedPeds, killedGangPeds, livingPeds);
+	// a test waits for these lines while the game still runs
+	fflush(stdout);
+}
 #endif
 
 void
@@ -324,6 +373,8 @@ StartOptions::Apply(void)
 		CamShakeNoPos(&TheCamera, heldShakeStrength);
 	if ( isPrintingPlayerState )
 		PrintChangedPlayerState();
+	if ( isKillingSeenPeds && IsPlayerInControl() )
+		KillPedsOnScreen();
 #endif
 	if ( !HasWaitingOptions() || !IsPlayerInControl() )
 		return;
@@ -526,10 +577,10 @@ PrintPadFeedState(const PadFeedEvent &event)
 	float forwardSpeed = DotProduct(mover->GetMoveSpeed(), mover->GetForward());
 	// how far the camera looks away from where the player or the car points
 	float cameraTurn = CGeneral::LimitRadianAngle(TheCamera.GetForward().Heading() - mover->GetForward().Heading());
-	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d, menu page %d, map marker %d, map crosshair %.0f,%.0f\n",
+	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d, menu page %d, map marker %d, map crosshair %.0f,%.0f, map legend %d\n",
 		event.control, event.value, event.atMilliseconds, player->GetPedState(), player->GetWeapon()->m_eWeaponType, player->GetWeapon()->m_nAmmoTotal,
 		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY, (int)TheCamera.CarZoomIndicator,
-		FrontEndMenuManager.m_bMenuActive ? FrontEndMenuManager.m_nCurrScreen : MENUPAGE_NONE, GetMapMarker(), GetMapCrosshairOffset().x, GetMapCrosshairOffset().y);
+		FrontEndMenuManager.m_bMenuActive ? FrontEndMenuManager.m_nCurrScreen : MENUPAGE_NONE, GetMapMarker(), GetMapCrosshairOffset().x, GetMapCrosshairOffset().y, FrontEndMenuManager.m_PrefsShowLegends);
 	// a test waits for these lines while the game still runs
 	fflush(stdout);
 }
