@@ -3713,6 +3713,10 @@ CMenuManager::AdditionalOptionInput(bool &goBack)
 					pressedL = true;
 				}
 			}
+
+			// a pad has no L key
+			if (CPad::GetPad(0)->GetSquareJustDown())
+				m_PrefsShowLegends = !m_PrefsShowLegends;
 			break;
 		}
 		case MENUPAGE_SOUND_SETTINGS:
