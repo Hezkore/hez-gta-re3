@@ -169,7 +169,9 @@ rsPreInitCommandLine(RwChar *arg)
 	static const RwChar *OPTION_TRACK_PLAYER = RWSTRING("-trackplayer");
 	static const RwChar *OPTION_PLAYER_STATE = RWSTRING("-playerstate");
 	static const RwChar *OPTION_GOD_MODE = RWSTRING("-godmode");
+	static const RwChar *OPTION_KILL_SEEN = RWSTRING("-killseen");
 	static const RwChar *OPTION_BLOW_UP_CAR = RWSTRING("-blowupcar");
+	static const RwChar *OPTION_OPEN_CAR_DOOR = RWSTRING("-opencardoor");
 	static const RwChar *OPTION_MOVE_CAR = RWSTRING("-movecar");
 #endif
 	static const RwChar *optionTakingValue = nil;
@@ -282,9 +284,19 @@ rsPreInitCommandLine(RwChar *arg)
 		StartOptions::SetGodMode();
 		return TRUE;
 	}
+	if( !strcmp(arg, OPTION_KILL_SEEN) )
+	{
+		StartOptions::KillSeenPeds();
+		return TRUE;
+	}
 	if( !strcmp(arg, OPTION_BLOW_UP_CAR) )
 	{
 		StartOptions::BlowUpStartCar();
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_OPEN_CAR_DOOR) )
+	{
+		StartOptions::OpenStartCarDoor();
 		return TRUE;
 	}
 	if( !strcmp(arg, OPTION_MOVE_CAR) )

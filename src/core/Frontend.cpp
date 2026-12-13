@@ -116,6 +116,7 @@ bool CMenuManager::bMenuMapActive = false;
 float CMenuManager::fMapSize;
 float CMenuManager::fMapCenterY;
 float CMenuManager::fMapCenterX;
+CVector2D mapCrosshair;
 #endif
 
 #ifdef PS2_LIKE_MENU
@@ -6517,7 +6518,6 @@ CMenuManager::PrintMap(void)
 	}
 
 	CRadar::DrawBlips();
-	static CVector2D mapCrosshair;
 
 	if (m_nMenuFadeAlpha != 255 && !m_bShowMouse) {
 		mapCrosshair.x = SCREEN_WIDTH / 2;

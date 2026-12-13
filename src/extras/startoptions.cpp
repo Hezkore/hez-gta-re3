@@ -13,6 +13,7 @@
 #include "Camera.h"
 #include "Clock.h"
 #include "Collision.h"
+#include "Frontend.h"
 #include "Game.h"
 #include "Garages.h"
 #include "General.h"
@@ -20,6 +21,8 @@
 #include "Pad.h"
 #include "PathFind.h"
 #include "PlayerPed.h"
+#include "Pools.h"
+#include "Radar.h"
 #include "Streaming.h"
 #include "Timer.h"
 #include "Wanted.h"
@@ -40,6 +43,9 @@
 #define MINUTES_PER_HOUR 60
 // further than a player walks or drives in one frame, so only a teleport or a new start passes it
 #define PRINTED_MOVE_METRES 20.0f
+#define KILL_SEEN_METRES 30.0f
+#define KILL_SEEN_INTERVAL_MS 1000
+#define KILL_SEEN_DAMAGE 1000.0f
 
 static char cheats[CHEATS_SIZE];
 static char carName[CAR_NAME_SIZE];
@@ -63,7 +69,17 @@ static bool printedInVehicle;
 static CVector printedPosition;
 static bool isStartCarBlownUp;
 static bool isStartCarMoved;
+static bool isStartCarDoorOpen;
+static float drawnLeftDoorAngle;
+static float drawnRightDoorAngle;
+static float drawnLeftDoorError;
+static float drawnRightDoorError;
 static CVector startCarPosition;
+static bool isKillingSeenPeds;
+static uint32 lastSeenKillTime;
+static int seenKillRounds;
+static int killedPeds;
+static int killedGangPeds;
 #endif
 
 void
@@ -165,6 +181,12 @@ SpawnCarForPlayer(void)
 			vehicle->Teleport(startCarPosition);
 		if ( isStartCarBlownUp )
 			vehicle->BlowUpCar(nil);
+		if ( isStartCarDoorOpen && vehicle->IsCar() ) {
+			CAutomobile *car = (CAutomobile *)vehicle;
+			car->OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 1.0f);
+			// a door somebody opened and left swings until it is shut
+			car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
+		}
 #endif
 	}
 	carName[0] = '\0';
@@ -355,6 +377,12 @@ StartOptions::BlowUpStartCar(void)
 }
 
 void
+StartOptions::OpenStartCarDoor(void)
+{
+	isStartCarDoorOpen = true;
+}
+
+void
 StartOptions::SetStartCarPosition(const char *coordinates)
 {
 	if ( sscanf(coordinates, "%f,%f,%f", &startCarPosition.x, &startCarPosition.y, &startCarPosition.z) != TELEPORT_ALL_VALUES ) {
@@ -362,6 +390,46 @@ StartOptions::SetStartCarPosition(const char *coordinates)
 		return;
 	}
 	isStartCarMoved = true;
+}
+
+void
+StartOptions::KillSeenPeds(void)
+{
+	isKillingSeenPeds = true;
+}
+
+// What a player on a rampage does, so the count says how fast new peds come to a player who stands still
+static void
+KillPedsOnScreen(void)
+{
+	if ( CTimer::GetTimeInMilliseconds() - lastSeenKillTime < KILL_SEEN_INTERVAL_MS )
+		return;
+	lastSeenKillTime = CTimer::GetTimeInMilliseconds();
+
+	int livingPeds = 0;
+	for ( int i = CPools::GetPedPool()->GetSize() - 1; i >= 0; i-- ) {
+		CPed *ped = CPools::GetPedPool()->GetSlot(i);
+		if ( ped == nil || ped->IsPlayer() || ped->DyingOrDead() )
+			continue;
+
+		livingPeds++;
+		if ( !ped->GetIsOnScreen() || (ped->GetPosition() - FindPlayerCoors()).Magnitude() > KILL_SEEN_METRES )
+			continue;
+
+		ped->InflictDamage(nil, WEAPONTYPE_UZI, KILL_SEEN_DAMAGE, PEDPIECE_TORSO, 0);
+		// a ped in a car, or one only the player may hurt, takes no damage
+		if ( ped->m_fHealth > 0.0f )
+			continue;
+
+		killedPeds++;
+		if ( ped->IsGangMember() )
+			killedGangPeds++;
+		livingPeds--;
+	}
+	printf("kill seen round %d: killed %d peds, %d of them gang members, %d peds live on\n",
+		++seenKillRounds, killedPeds, killedGangPeds, livingPeds);
+	// a test waits for these lines while the game still runs
+	fflush(stdout);
 }
 
 // A rendered frame with no line has no player in it, and a body that jumps away for one line was drawn in the wrong place
@@ -392,6 +460,8 @@ StartOptions::Apply(void)
 		std::this_thread::sleep_for(std::chrono::milliseconds(stallMilliseconds));
 	if ( isPrintingPlayerState )
 		PrintChangedPlayerState();
+	if ( isKillingSeenPeds && IsPlayerInControl() )
+		KillPedsOnScreen();
 #endif
 	if ( !HasWaitingOptions() || !IsPlayerInControl() )
 		return;
@@ -559,6 +629,59 @@ StartOptions::SetPadFeed(const char *events)
 	}
 }
 
+// -1 with no waypoint on the map
+static int
+GetMapMarker(void)
+{
+#ifdef MENU_MAP
+	return CRadar::TargetMarkerId;
+#else
+	return -1;
+#endif
+}
+
+#ifdef MENU_MAP
+extern CVector2D mapCrosshair;
+#endif
+
+// how far the map crosshair is from the middle of the screen
+static CVector2D
+GetMapCrosshairOffset(void)
+{
+#ifdef MENU_MAP
+	return CVector2D(mapCrosshair.x - SCREEN_WIDTH / 2, mapCrosshair.y - SCREEN_HEIGHT / 2);
+#else
+	return CVector2D(0.0f, 0.0f);
+#endif
+}
+
+// How many degrees a door part is turned away from the angle of its door
+static float
+GetDrawnDoorError(CAutomobile *car, eDoors door, int32 component)
+{
+	if ( car->m_aCarNodes[component] == nil )
+		return 0.0f;
+	float axes[3] = { 0.0f, 0.0f, 0.0f };
+	axes[car->Doors[door].m_nAxis] = car->Doors[door].m_fAngle;
+	CMatrix expected;
+	expected.SetRotate(axes[0], axes[1], axes[2]);
+	CMatrix drawn(RwFrameGetMatrix(car->m_aCarNodes[component]));
+	float trace = DotProduct(expected.GetRight(), drawn.GetRight()) + DotProduct(expected.GetForward(), drawn.GetForward()) + DotProduct(expected.GetUp(), drawn.GetUp());
+	return RADTODEG(acosf(Clamp((trace - 1.0f) / 2.0f, -1.0f, 1.0f)));
+}
+
+// The door parts only stand as drawn while a car is drawn, the game logic writes them too
+void
+StartOptions::StoreDrawnDoors(CAutomobile *car)
+{
+	if ( car != FindPlayerPed()->m_pMyVehicle )
+		return;
+	drawnLeftDoorAngle = RADTODEG(car->Doors[DOOR_FRONT_LEFT].m_fAngle);
+	drawnRightDoorAngle = RADTODEG(car->Doors[DOOR_FRONT_RIGHT].m_fAngle);
+	drawnLeftDoorError = GetDrawnDoorError(car, DOOR_FRONT_LEFT, CAR_DOOR_LF);
+	drawnRightDoorError = GetDrawnDoorError(car, DOOR_FRONT_RIGHT, CAR_DOOR_RF);
+}
+
 static void
 PrintPadFeedState(const PadFeedEvent &event)
 {
@@ -568,9 +691,11 @@ PrintPadFeedState(const PadFeedEvent &event)
 	float forwardSpeed = DotProduct(mover->GetMoveSpeed(), mover->GetForward());
 	// how far the camera looks away from where the player or the car points
 	float cameraTurn = CGeneral::LimitRadianAngle(TheCamera.GetForward().Heading() - mover->GetForward().Heading());
-	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d\n",
+	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d, menu page %d, map marker %d, map crosshair %.0f,%.0f, front doors drawn at %.2f and %.2f, off by %.2f and %.2f\n",
 		event.control, event.value, event.atMilliseconds, player->GetPedState(), player->GetWeapon()->m_eWeaponType, player->GetWeapon()->m_nAmmoTotal,
-		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY, (int)TheCamera.CarZoomIndicator);
+		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY, (int)TheCamera.CarZoomIndicator,
+		FrontEndMenuManager.m_bMenuActive ? FrontEndMenuManager.m_nCurrScreen : MENUPAGE_NONE, GetMapMarker(), GetMapCrosshairOffset().x, GetMapCrosshairOffset().y,
+		drawnLeftDoorAngle, drawnRightDoorAngle, drawnLeftDoorError, drawnRightDoorError);
 	// a test waits for these lines while the game still runs
 	fflush(stdout);
 }
