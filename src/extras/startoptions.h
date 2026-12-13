@@ -31,6 +31,8 @@ namespace StartOptions
 	void SetStartCarPosition(const char *coordinates);
 	// -killseen kills every ped on screen near the player once a second and prints the count, as a rampage would
 	void KillSeenPeds(void);
+	// -drunk AMOUNT keeps the player drunk, 255 at most, and prints how often the camera sways
+	void SetDrunkenness(const char *amount);
 #endif
 }
 

@@ -42,6 +42,8 @@
 #define KILL_SEEN_METRES 30.0f
 #define KILL_SEEN_INTERVAL_MS 1000
 #define KILL_SEEN_DAMAGE 1000.0f
+#define MOST_DRUNK 255
+#define DRUNK_SWAY_REPORT_MS 6000
 
 static char cheats[CHEATS_SIZE];
 static char carName[CAR_NAME_SIZE];
@@ -68,6 +70,11 @@ static int seenKillRounds;
 static int killedPeds;
 static int killedGangPeds;
 static CVector startCarPosition;
+static int heldDrunkenness;
+static uint32 drunkSwayReportTime;
+static int drunkSwayTurns;
+static int drunkSwayReports;
+static bool wasCameraRolledRight;
 #endif
 
 void
@@ -275,6 +282,43 @@ StartOptions::SetShake(const char *strength)
 
 #ifdef DEBUG
 void
+StartOptions::SetDrunkenness(const char *amount)
+{
+	heldDrunkenness = atoi(amount);
+	if ( heldDrunkenness < 1 || heldDrunkenness > MOST_DRUNK ) {
+		printf("-drunk needs an amount from 1 to %d, not %s\n", MOST_DRUNK, amount);
+		heldDrunkenness = 0;
+	}
+}
+
+// The drunk camera rolls from side to side, so each change of side is half a sway
+static void
+HoldPlayerDrunk(void)
+{
+	FindPlayerPed()->m_nDrunkenness = heldDrunkenness;
+
+	bool isCameraRolledRight = TheCamera.GetRight().z > 0.0f;
+	if ( isCameraRolledRight != wasCameraRolledRight )
+		drunkSwayTurns++;
+	wasCameraRolledRight = isCameraRolledRight;
+
+	uint32 time = CTimer::GetTimeInMilliseconds();
+	if ( drunkSwayReportTime == 0 )
+		drunkSwayReportTime = time + DRUNK_SWAY_REPORT_MS;
+	if ( time < drunkSwayReportTime )
+		return;
+
+	printf("drunk sway report %d: the camera roll changed side %d times in %d ms\n",
+		++drunkSwayReports, drunkSwayTurns, DRUNK_SWAY_REPORT_MS);
+	// a test waits for these lines while the game still runs
+	fflush(stdout);
+	drunkSwayTurns = 0;
+	drunkSwayReportTime += DRUNK_SWAY_REPORT_MS;
+}
+#endif
+
+#ifdef DEBUG
+void
 StartOptions::PrintPlayerState(void)
 {
 	isPrintingPlayerState = true;
@@ -375,6 +419,8 @@ StartOptions::Apply(void)
 		PrintChangedPlayerState();
 	if ( isKillingSeenPeds && IsPlayerInControl() )
 		KillPedsOnScreen();
+	if ( heldDrunkenness > 0 && IsPlayerInControl() )
+		HoldPlayerDrunk();
 #endif
 	if ( !HasWaitingOptions() || !IsPlayerInControl() )
 		return;

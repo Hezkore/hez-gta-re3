@@ -169,6 +169,7 @@ rsPreInitCommandLine(RwChar *arg)
 	static const RwChar *OPTION_KILL_SEEN = RWSTRING("-killseen");
 	static const RwChar *OPTION_BLOW_UP_CAR = RWSTRING("-blowupcar");
 	static const RwChar *OPTION_MOVE_CAR = RWSTRING("-movecar");
+	static const RwChar *OPTION_DRUNK = RWSTRING("-drunk");
 #endif
 	static const RwChar *optionTakingValue = nil;
 	if( optionTakingValue )
@@ -198,6 +199,8 @@ rsPreInitCommandLine(RwChar *arg)
 			StartOptions::SetShake(arg);
 		else if( optionTakingValue == OPTION_MOVE_CAR )
 			StartOptions::SetStartCarPosition(arg);
+		else if( optionTakingValue == OPTION_DRUNK )
+			StartOptions::SetDrunkenness(arg);
 #endif
 		else
 			StartOptions::SetTeleport(arg);
@@ -249,6 +252,11 @@ rsPreInitCommandLine(RwChar *arg)
 	if( !strcmp(arg, OPTION_SHAKE) )
 	{
 		optionTakingValue = OPTION_SHAKE;
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_DRUNK) )
+	{
+		optionTakingValue = OPTION_DRUNK;
 		return TRUE;
 	}
 	if( !strcmp(arg, OPTION_PLAYER_STATE) )

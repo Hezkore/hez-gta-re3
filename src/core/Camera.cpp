@@ -555,7 +555,15 @@ CCamera::Process(void)
 		static float DrunkAngle;
 
 		int tableIndex = (int)(DEGTORAD(DrunkAngle)/TWOPI * CParticle::SIN_COS_TABLE_SIZE) & CParticle::SIN_COS_TABLE_SIZE-1;
+#ifdef FIX_BUGS
+		// the camera runs once per rendered frame, so the step is scaled by the frame's length to keep the 30 FPS pace
+		// a small step is lost in a large angle, so the angle stays within one turn
+		DrunkAngle += 5.0f * CTimer::GetRenderFrameLength();
+		while(DrunkAngle >= 360.0f)
+			DrunkAngle -= 360.0f;
+#else
 		DrunkAngle += 5.0f;
+#endif
 #ifndef FIX_BUGS
 		// This just messes up interpolation, probably not what they intended
 		// and multiplying the interpolated FOV is also a bit extreme
