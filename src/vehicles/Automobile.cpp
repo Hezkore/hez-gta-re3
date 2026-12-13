@@ -51,6 +51,7 @@
 #include "Bike.h"
 #include "Wanted.h"
 #include "SaveBuf.h"
+#include "startoptions.h"
 
 bool bAllCarCheat;
 
@@ -2082,6 +2083,12 @@ CAutomobile::AddHoverParticles(int32 wheel, float side, float maxRotationSpeed, 
 	}
 }
 
+static const struct { int32 component; eDoors door; } doorNodes[] = {
+	{ CAR_DOOR_LF, DOOR_FRONT_LEFT }, { CAR_DOOR_RF, DOOR_FRONT_RIGHT },
+	{ CAR_DOOR_LR, DOOR_REAR_LEFT }, { CAR_DOOR_RR, DOOR_REAR_RIGHT },
+	{ CAR_BONNET, DOOR_BONNET }, { CAR_BOOT, DOOR_BOOT }
+};
+
 void
 CAutomobile::PreRender(void)
 {
@@ -2100,12 +2107,7 @@ CAutomobile::PreRender(void)
 	}
 
 	// the doors move once per logical frame, draw them between where they were and where
-	// they are. the next logical frame puts them right again before anything reads them
-	static const struct { int32 component; eDoors door; } doorNodes[] = {
-		{ CAR_DOOR_LF, DOOR_FRONT_LEFT }, { CAR_DOOR_RF, DOOR_FRONT_RIGHT },
-		{ CAR_DOOR_LR, DOOR_REAR_LEFT }, { CAR_DOOR_RR, DOOR_REAR_RIGHT },
-		{ CAR_BONNET, DOOR_BONNET }, { CAR_BOOT, DOOR_BOOT }
-	};
+	// they are. StoreDoorAngles puts them right again before anything reads them
 	for(i = 0; i < ARRAY_SIZE(doorNodes); i++){
 		CDoor &d = Doors[doorNodes[i].door];
 		if(m_aCarNodes[doorNodes[i].component] && d.m_fAngle != d.m_fPrevAngle)
@@ -3059,6 +3061,9 @@ CAutomobile::Render(void)
 			RpAtomicRender((RpAtomic*)GetFirstObject(m_aCarNodes[CAR_WHEEL_LM]));
 	}else
 		CEntity::Render();
+#ifdef DEBUG
+	StartOptions::StoreDrawnDoors(this);
+#endif
 }
 
 int32
@@ -5376,8 +5381,16 @@ CAutomobile::ProcessAutoBusDoors(void)
 void
 CAutomobile::StoreDoorAngles(void)
 {
-	for(int i = 0; i < ARRAY_SIZE(Doors); i++)
-		Doors[i].m_fPrevAngle = Doors[i].m_fAngle;
+	for(int i = 0; i < ARRAY_SIZE(doorNodes); i++){
+		CDoor &d = Doors[doorNodes[i].door];
+		if(d.m_fAngle == d.m_fPrevAngle)
+			continue;
+		// PreRender left a door that moved somewhere on its way, and a door that
+		// stops now is not written again
+		if(m_aCarNodes[doorNodes[i].component])
+			SetDoorRotation(doorNodes[i].component, doorNodes[i].door, d.m_fAngle);
+		d.m_fPrevAngle = d.m_fAngle;
+	}
 }
 
 void

@@ -1,5 +1,6 @@
 #pragma once
 
+class CAutomobile;
 class CVehicle;
 class CVector;
 
@@ -27,6 +28,10 @@ namespace StartOptions
 	void SetGodMode(void);
 	// -blowupcar blows the start car up with the player in it
 	void BlowUpStartCar(void);
+	// -opencardoor opens the driver door of the start car, as after getting in from the other side
+	void OpenStartCarDoor(void);
+	// keeps how far the front doors of the player's car are drawn from their angles, for the -pad print
+	void StoreDrawnDoors(CAutomobile *car);
 	// -movecar X,Y,Z moves the start car with the player in it, such as over water
 	void SetStartCarPosition(const char *coordinates);
 	// -killseen kills every ped on screen near the player once a second and prints the count, as a rampage would
