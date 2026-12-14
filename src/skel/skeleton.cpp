@@ -169,6 +169,7 @@ rsPreInitCommandLine(RwChar *arg)
 	static const RwChar *OPTION_KILL_SEEN = RWSTRING("-killseen");
 	static const RwChar *OPTION_BLOW_UP_CAR = RWSTRING("-blowupcar");
 	static const RwChar *OPTION_OPEN_CAR_DOOR = RWSTRING("-opencardoor");
+	static const RwChar *OPTION_SWING_CAR_DOOR = RWSTRING("-swingcardoor");
 	static const RwChar *OPTION_MOVE_CAR = RWSTRING("-movecar");
 	static const RwChar *OPTION_DRUNK = RWSTRING("-drunk");
 #endif
@@ -283,6 +284,11 @@ rsPreInitCommandLine(RwChar *arg)
 	if( !strcmp(arg, OPTION_OPEN_CAR_DOOR) )
 	{
 		StartOptions::OpenStartCarDoor();
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_SWING_CAR_DOOR) )
+	{
+		StartOptions::SwingStartCarDoor();
 		return TRUE;
 	}
 	if( !strcmp(arg, OPTION_MOVE_CAR) )

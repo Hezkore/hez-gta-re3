@@ -44,6 +44,8 @@
 #define KILL_SEEN_DAMAGE 1000.0f
 #define MOST_DRUNK 255
 #define DRUNK_SWAY_REPORT_MS 6000
+// the fastest a door swings in one step, see CDoor::Process
+#define DOOR_PUSH_SPEED 0.3f
 
 static char cheats[CHEATS_SIZE];
 static char carName[CAR_NAME_SIZE];
@@ -69,6 +71,12 @@ static float drawnLeftDoorAngle;
 static float drawnRightDoorAngle;
 static float drawnLeftDoorError;
 static float drawnRightDoorError;
+static bool isStartCarDoorSwung;
+static float lastLeftDoorAngle;
+static CVector lastLeftDoorRight;
+static CVector lastLeftDoorForward;
+static int leftDoorMoves;
+static int leftDoorDrawnMoves;
 static bool isKillingSeenPeds;
 static uint32 lastSeenKillTime;
 static int seenKillRounds;
@@ -186,6 +194,12 @@ SpawnCarForPlayer(void)
 			car->OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 1.0f);
 			// a door somebody opened and left swings until it is shut
 			car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
+		}
+		if ( isStartCarDoorSwung && vehicle->IsCar() ) {
+			CAutomobile *car = (CAutomobile *)vehicle;
+			CDoor &door = car->Doors[DOOR_FRONT_RIGHT];
+			car->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_SWINGING);
+			door.m_fAngVel = door.RetAngleWhenOpen() > 0.0f ? DOOR_PUSH_SPEED : -DOOR_PUSH_SPEED;
 		}
 #endif
 	}
@@ -372,6 +386,12 @@ void
 StartOptions::OpenStartCarDoor(void)
 {
 	isStartCarDoorOpen = true;
+}
+
+void
+StartOptions::SwingStartCarDoor(void)
+{
+	isStartCarDoorSwung = true;
 }
 
 void
@@ -656,6 +676,17 @@ StartOptions::StoreDrawnDoors(CAutomobile *car)
 	drawnRightDoorAngle = RADTODEG(car->Doors[DOOR_FRONT_RIGHT].m_fAngle);
 	drawnLeftDoorError = GetDrawnDoorError(car, DOOR_FRONT_LEFT, CAR_DOOR_LF);
 	drawnRightDoorError = GetDrawnDoorError(car, DOOR_FRONT_RIGHT, CAR_DOOR_RF);
+
+	if ( car->m_aCarNodes[CAR_DOOR_LF] == nil )
+		return;
+	CMatrix drawn(RwFrameGetMatrix(car->m_aCarNodes[CAR_DOOR_LF]));
+	if ( car->Doors[DOOR_FRONT_LEFT].m_fAngle != lastLeftDoorAngle )
+		leftDoorMoves++;
+	if ( (drawn.GetRight() - lastLeftDoorRight).MagnitudeSqr() != 0.0f || (drawn.GetForward() - lastLeftDoorForward).MagnitudeSqr() != 0.0f )
+		leftDoorDrawnMoves++;
+	lastLeftDoorAngle = car->Doors[DOOR_FRONT_LEFT].m_fAngle;
+	lastLeftDoorRight = drawn.GetRight();
+	lastLeftDoorForward = drawn.GetForward();
 }
 
 static void
@@ -667,11 +698,11 @@ PrintPadFeedState(const PadFeedEvent &event)
 	float forwardSpeed = DotProduct(mover->GetMoveSpeed(), mover->GetForward());
 	// how far the camera looks away from where the player or the car points
 	float cameraTurn = CGeneral::LimitRadianAngle(TheCamera.GetForward().Heading() - mover->GetForward().Heading());
-	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d, menu page %d, map marker %d, map crosshair %.0f,%.0f, map legend %d, front doors drawn at %.2f and %.2f, off by %.2f and %.2f\n",
+	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d, menu page %d, map marker %d, map crosshair %.0f,%.0f, map legend %d, front doors drawn at %.2f and %.2f, off by %.2f and %.2f, driver door moved %d times and was drawn at %d places\n",
 		event.control, event.value, event.atMilliseconds, player->GetPedState(), player->GetWeapon()->m_eWeaponType, player->GetWeapon()->m_nAmmoTotal,
 		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY, (int)TheCamera.CarZoomIndicator,
 		FrontEndMenuManager.m_bMenuActive ? FrontEndMenuManager.m_nCurrScreen : MENUPAGE_NONE, GetMapMarker(), GetMapCrosshairOffset().x, GetMapCrosshairOffset().y, FrontEndMenuManager.m_PrefsShowLegends,
-		drawnLeftDoorAngle, drawnRightDoorAngle, drawnLeftDoorError, drawnRightDoorError);
+		drawnLeftDoorAngle, drawnRightDoorAngle, drawnLeftDoorError, drawnRightDoorError, leftDoorMoves, leftDoorDrawnMoves);
 	// a test waits for these lines while the game still runs
 	fflush(stdout);
 }
