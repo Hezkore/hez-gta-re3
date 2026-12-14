@@ -1221,6 +1221,19 @@ CAutomobile::ProcessControl(void)
 			m_vecTurnSpeed.z = 0.0f;
 		}
 	}
+
+	// a swinging door moves one step per logical frame, PreRender draws it in between
+	if(GetModelIndex() == MI_DODO){
+		ProcessSwingingDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT);
+		ProcessSwingingDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT);
+	}else if(GetModelIndex() != MI_RHINO){
+		ProcessSwingingDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT);
+		ProcessSwingingDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT);
+		ProcessSwingingDoor(CAR_DOOR_LR, DOOR_REAR_LEFT);
+		ProcessSwingingDoor(CAR_DOOR_RR, DOOR_REAR_RIGHT);
+		ProcessSwingingDoor(CAR_BONNET, DOOR_BONNET);
+		ProcessSwingingDoor(CAR_BOOT, DOOR_BOOT);
+	}
 }
 
 #pragma optimize("", on)
@@ -2117,9 +2130,6 @@ CAutomobile::Render(void)
 			mat.Translate(pos);
 			mat.UpdateRW();
 		}
-
-		ProcessSwingingDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT);
-		ProcessSwingingDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT);
 	}else if(GetModelIndex() == MI_RHINO){
 		// Front right wheel
 		mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RF]));
@@ -2176,13 +2186,6 @@ CAutomobile::Render(void)
 		mat.UpdateRW();
 		if(CVehicle::bWheelsOnlyCheat)
 			RpAtomicRender((RpAtomic*)GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]));
-
-		ProcessSwingingDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT);
-		ProcessSwingingDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT);
-		ProcessSwingingDoor(CAR_DOOR_LR, DOOR_REAR_LEFT);
-		ProcessSwingingDoor(CAR_DOOR_RR, DOOR_REAR_RIGHT);
-		ProcessSwingingDoor(CAR_BONNET, DOOR_BONNET);
-		ProcessSwingingDoor(CAR_BOOT, DOOR_BOOT);
 
 		mi->SetVehicleColour(m_currentColour1, m_currentColour2);
 	}

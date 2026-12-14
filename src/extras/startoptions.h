@@ -38,6 +38,8 @@ namespace StartOptions
 	void BlowUpStartCar(void);
 	// -opencardoor opens the driver door of the start car, as after getting in from the other side
 	void OpenStartCarDoor(void);
+	// -swingcardoor pushes the passenger door of the start car open as hard as a door can swing
+	void SwingStartCarDoor(void);
 	// keeps how far the front doors of the player's car are drawn from their angles, for the -pad print
 	void StoreDrawnDoors(CAutomobile *car);
 	// -movecar X,Y,Z moves the start car with the player in it, such as over water
