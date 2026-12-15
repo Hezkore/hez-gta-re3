@@ -7,10 +7,6 @@
 Smooth at any framerate, and still plays just like the original.</p>
 
 <p align="center">
-  <a href="https://web.libera.chat/#hez-re3"><img src="https://img.shields.io/badge/libera.chat-%23hez--re3-ff55dd?logo=liberadotchat&logoColor=white" alt="Chat on libera.chat"></a>
-</p>
-
-<p align="center">
   <a href="#install"><b>Download Here!</b></a>
 </p>
 
