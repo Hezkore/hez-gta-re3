@@ -7,6 +7,21 @@
 Smooth at any framerate, and still plays just like the original.</p>
 
 <p align="center">
+  <a href="https://github.com/aap/librw">
+    <img src="https://img.shields.io/badge/Renderer-librw-4a86cf" alt="librw">
+  </a>
+  <a href="#install">
+    <img src="https://img.shields.io/badge/Platform-Windows%20%26%20Linux-ffbc00" alt="Windows and Linux">
+  </a>
+  <a href="https://matrix.to/#/!BCV-IYb819C5PB3OpCbOS9rYdShCh66suEpX4nWyUoQ?via=matrix.org">
+    <img src="https://img.shields.io/badge/Chat-Matrix-c8102e?logo=matrix&logoColor=white" alt="Chat on Matrix">
+  </a>
+  <a href="https://www.buymeacoffee.com/hezkore">
+    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Donate-ffdd00?logo=buymeacoffee&logoColor=white" alt="Donate">
+  </a>
+</p>
+
+<p align="center">
   <a href="#install"><b>Download Here!</b></a>
 </p>
 
