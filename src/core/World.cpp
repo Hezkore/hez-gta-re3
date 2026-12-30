@@ -1720,30 +1720,7 @@ CWorld::ClearForRestart(void)
 	CObject::DeleteAllMissionObjects();
 	CPopulation::ConvertAllObjectsToDummyObjects();
 #ifdef FIX_BUGS
-	for(CPtrNode *pNode = GetBigBuildingList(LEVEL_GENERIC).first, *pNext; pNode; pNode = pNext) {
-		pNext = pNode->next;
-		CVehicle *pVehicle = (CVehicle *)pNode->item;
-		if(pVehicle && pVehicle->IsVehicle() && pVehicle->IsPlane()) {
-			Remove(pVehicle);
-			delete pVehicle;
-		}
-	}
-	for(int i = 0; i < NUMSECTORS_X * NUMSECTORS_Y; i++) {
-		CSector *pSector = GetSector(i % NUMSECTORS_X, i / NUMSECTORS_Y);
-		for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_PEDS].first, *pNext; pNode; pNode = pNext) {
-			pNext = pNode->next;
-			CEntity *pEntity = (CEntity *)pNode->item;
-			Remove(pEntity);
-			delete pEntity;
-		}
-		for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_VEHICLES].first, *pNext; pNode; pNode = pNext) {
-			pNext = pNode->next;
-			CEntity *pEntity = (CEntity *)pNode->item;
-			Remove(pEntity);
-			delete pEntity;
-		}
-	}
-	// Clean up any peds or vehicles that were removed from CWorld without being deleted
+	// The pools also hold the peds and vehicles that were removed from CWorld without being deleted
 	// (e.g. player ped after RemoveEntityInsteadOfProcessingIt when a boat explodes
 	// before Mission Retry restarts, DeactivatePlayerPed, or COMMAND_UNDRESS_CHAR).
 	CPedPool *pedPool = CPools::GetPedPool();
