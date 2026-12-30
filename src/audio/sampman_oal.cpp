@@ -987,10 +987,12 @@ cSampleManager::Initialise(void)
 						};
 		
 		ALDevice  = alcOpenDevice(providers[index].id);
-		ASSERT(ALDevice != NULL);
-		
-		ALContext = alcCreateContext(ALDevice, attr);
-		ASSERT(ALContext != NULL);
+		ALContext = ALDevice ? alcCreateContext(ALDevice, attr) : NULL;
+		if ( ALContext == NULL )
+		{
+			Terminate();
+			return FALSE;
+		}
 		
 		alcMakeContextCurrent(ALContext);
 	
