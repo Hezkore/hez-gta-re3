@@ -1719,6 +1719,27 @@ CWorld::ClearForRestart(void)
 	CObject::DeleteAllTempObjects();
 	CObject::DeleteAllMissionObjects();
 	CPopulation::ConvertAllObjectsToDummyObjects();
+#ifdef FIX_BUGS
+	// The pools also hold the peds and vehicles that were removed from CWorld without being deleted
+	// (e.g. player ped after RemoveEntityInsteadOfProcessingIt when a boat explodes
+	// before Mission Retry restarts, DeactivatePlayerPed, or COMMAND_UNDRESS_CHAR).
+	CPedPool *pedPool = CPools::GetPedPool();
+	for(int32 i = pedPool->GetSize() - 1; i >= 0; i--) {
+		CPed *pPed = pedPool->GetSlot(i);
+		if(pPed) {
+			Remove(pPed);
+			delete pPed;
+		}
+	}
+	CVehiclePool *vehPool = CPools::GetVehiclePool();
+	for(int32 i = vehPool->GetSize() - 1; i >= 0; i--) {
+		CVehicle *pVehicle = vehPool->GetSlot(i);
+		if(pVehicle) {
+			Remove(pVehicle);
+			delete pVehicle;
+		}
+	}
+#else
 	for(int i = 0; i < NUMSECTORS_X * NUMSECTORS_Y; i++) {
 		CSector *pSector = GetSector(i % NUMSECTORS_X, i / NUMSECTORS_Y);
 		for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_PEDS].first; pNode; pNode = pNode->next) {
@@ -1739,6 +1760,7 @@ CWorld::ClearForRestart(void)
 			delete pEntity;
 		}
 	}
+#endif
 	CPools::CheckPoolsEmpty();
 }
 
