@@ -2597,14 +2597,6 @@ CStreaming::FlushRequestList(void)
 		next = si->m_next;
 		RemoveModel(si - ms_aInfoForModel);
 	}
-#ifdef FLUSHABLE_STREAMING
-	if(ms_channel[0].state == CHANNELSTATE_READING) {
-		flushStream[0] = 1;
-	}
-	if(ms_channel[1].state == CHANNELSTATE_READING) {
-		flushStream[1] = 1;
-	}
-#endif
 	FlushChannels();
 }
 
