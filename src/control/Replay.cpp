@@ -801,7 +801,9 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 	 * but it doesn't cancel this one.
 	 */
 #ifndef FIX_REPLAY_BUGS
-	FindPlayerPed()->m_pWanted = &PlayerWanted;
+	// the peds of a replay are not the player, who is gone until it ends
+	if (FindPlayerPed())
+		FindPlayerPed()->m_pWanted = &PlayerWanted;
 #endif
 
 	CBulletTraces::Init();
