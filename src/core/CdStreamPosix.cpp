@@ -14,6 +14,8 @@
 #include <sys/resource.h>
 #include <stdarg.h>
 #include <limits.h>
+#include <mutex>
+#include <condition_variable>
 
 #ifdef __linux__
 #include <sys/syscall.h>
@@ -25,10 +27,6 @@
 
 #define CDDEBUG(f, ...)   debug ("%s: " f "\n", "cdvd_stream", ## __VA_ARGS__)
 #define CDTRACE(f, ...)   printf("%s: " f "\n", "cdvd_stream", ## __VA_ARGS__)
-
-#ifdef FLUSHABLE_STREAMING
-bool flushStream[MAX_CDCHANNELS];
-#endif
 
 #ifdef USE_UNNAMED_SEM
 
@@ -98,19 +96,19 @@ re3_sem_close(sem_t* sem, const char* format, ...)
 struct CdReadInfo
 {
 	uint32 nSectorOffset;
-	uint32 nSectorsToRead;
+	uint32 nSectorsToRead; // the stream thread uses the channel until it sets this to 0
 	void *pBuffer;
-	bool bLocked;
-	bool bReading;
 	int32 nStatus;
 #ifdef ONE_THREAD_PER_CHANNEL
 	int8 nThreadStatus; // 0: created 1:priority set up 2:abort now
 	pthread_t pChannelThread;
 	sem_t *pStartSemaphore;
 #endif
-	sem_t *pDoneSemaphore; // used for CdStreamSync
 	int32 hFile;
 };
+
+std::mutex gChannelDoneMutex; // for nSectorsToRead and nStatus
+std::condition_variable gChannelDone;
 
 char gCdImageNames[MAX_CDIMAGES+1][64];
 int32 gNumImages;
@@ -155,20 +153,11 @@ CdStreamInitThread(void)
 	}
 #endif
 
+#ifdef ONE_THREAD_PER_CHANNEL
 	if ( gNumChannels > 0 )
 	{
 		for ( int32 i = 0; i < gNumChannels; i++ )
 		{
-			gpReadInfo[i].pDoneSemaphore = RE3_SEM_OPEN("/semaphore_done%d", i);
-
-			if (gpReadInfo[i].pDoneSemaphore == SEM_FAILED)
-			{
-				CDTRACE("failed to create sync semaphore");
-				ASSERT(0);
-				return;
-			}
-
-#ifdef ONE_THREAD_PER_CHANNEL
 			gpReadInfo[i].pStartSemaphore = RE3_SEM_OPEN("/semaphore_start%d", i);
 
 			if (gpReadInfo[i].pStartSemaphore == SEM_FAILED)
@@ -188,11 +177,10 @@ CdStreamInitThread(void)
 				ASSERT(0);
 				return;
 			}
-#endif
 		}
 	}
-
-#ifndef ONE_THREAD_PER_CHANNEL
+	debug("Using separate streaming threads for each channel\n");
+#else
 	debug("Using one streaming thread for all channels\n");
 	gCdStreamThreadStatus = 0;
 	status = pthread_create(&_gCdStreamThread, NULL, CdStreamThread, nil);
@@ -203,8 +191,6 @@ CdStreamInitThread(void)
 		ASSERT(0);
 		return;
 	}
-#else
-	debug("Using separate streaming threads for each channel\n");
 #endif
 }
 
@@ -311,15 +297,13 @@ CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 	CdReadInfo *pChannel = &gpReadInfo[channel];
 	ASSERT( pChannel != nil );
 
-	if ( pChannel->nSectorsToRead != 0 || pChannel->bReading ) {
-		if (pChannel->hFile == hImage - 1 && pChannel->nSectorOffset == _GET_OFFSET(offset) && pChannel->nSectorsToRead >= size)
-			return STREAM_SUCCESS;
-#ifdef FLUSHABLE_STREAMING
-		flushStream[channel] = 1;
-		CdStreamSync(channel);
-#else
-		return STREAM_NONE;
-#endif
+	{
+		std::lock_guard<std::mutex> lock(gChannelDoneMutex);
+		if ( pChannel->nSectorsToRead != 0 ) {
+			if (pChannel->hFile == hImage - 1 && pChannel->nSectorOffset == _GET_OFFSET(offset) && pChannel->nSectorsToRead >= size)
+				return STREAM_SUCCESS;
+			return STREAM_NONE;
+		}
 	}
 
 	pChannel->hFile = hImage - 1;
@@ -327,7 +311,6 @@ CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 	pChannel->nSectorOffset = _GET_OFFSET(offset);
 	pChannel->nSectorsToRead = size;
 	pChannel->pBuffer = buffer;
-	pChannel->bLocked = 0;
 
 #ifndef ONE_THREAD_PER_CHANNEL
 	AddToQueue(&gChannelRequestQ, channel);
@@ -356,11 +339,9 @@ CdStreamGetStatus(int32 channel)
 		return STREAM_NONE;
 #endif
 
-	if ( pChannel->bReading )
-		return STREAM_READING;
-
+	std::lock_guard<std::mutex> lock(gChannelDoneMutex);
 	if ( pChannel->nSectorsToRead != 0 )
-		return STREAM_WAITING;
+		return STREAM_READING;
 
 	if ( pChannel->nStatus != STREAM_NONE )
 	{
@@ -387,37 +368,8 @@ CdStreamSync(int32 channel)
 	CdReadInfo *pChannel = &gpReadInfo[channel];
 	ASSERT( pChannel != nil );
 
-#ifdef FLUSHABLE_STREAMING
-	if (flushStream[channel]) {
-		pChannel->nSectorsToRead = 0;
-#ifdef ONE_THREAD_PER_CHANNEL
-		pthread_kill(pChannel->pChannelThread, SIGUSR1);
-		if (pChannel->bReading) {
-			pChannel->bLocked = true;
-#else
-		if (pChannel->bReading) {
-			pChannel->bLocked = true;
-			pthread_kill(_gCdStreamThread, SIGUSR1);
-#endif
-			while (pChannel->bLocked)
-				sem_wait(pChannel->pDoneSemaphore);
-		}
-		pChannel->bReading = false;
-		flushStream[channel] = false;
-		return STREAM_NONE;
-	}
-#endif
-
-	if ( pChannel->nSectorsToRead != 0 )
-	{
-		pChannel->bLocked = true;
-		while (pChannel->bLocked && pChannel->nSectorsToRead != 0){
-			sem_wait(pChannel->pDoneSemaphore);
-		}
-		pChannel->bLocked = false;
-	}
-
-	pChannel->bReading = false;
+	std::unique_lock<std::mutex> lock(gChannelDoneMutex);
+	gChannelDone.wait(lock, [pChannel] { return pChannel->nSectorsToRead == 0; });
 
 	return pChannel->nStatus;
 }
@@ -481,11 +433,9 @@ void *CdStreamThread(void *param)
 		CdReadInfo *pChannel = &gpReadInfo[channel];
 		ASSERT( pChannel != nil );
 
-		// spurious wakeup or we sent interrupt signal for flushing
+		// spurious wakeup
 		if(pChannel->nSectorsToRead == 0)
 			continue;
-
-		pChannel->bReading = true;
 
 		// Not standard POSIX :shrug:
 #ifdef __linux__
@@ -500,45 +450,28 @@ void *CdStreamThread(void *param)
 			int ret = setpriority(PRIO_PROCESS, tid, getpriority(PRIO_PROCESS, getpid()) + 1);
 		}
 #endif
-		if ( pChannel->nStatus == STREAM_NONE )
-		{
-			ASSERT(pChannel->hFile >= 0);
-			ASSERT(pChannel->pBuffer != nil );
+		ASSERT(pChannel->hFile >= 0);
+		ASSERT(pChannel->pBuffer != nil );
 
-			lseek(pChannel->hFile, (size_t)pChannel->nSectorOffset * (size_t)CDSTREAM_SECTOR_SIZE, SEEK_SET);
-			if (read(pChannel->hFile, pChannel->pBuffer, pChannel->nSectorsToRead * CDSTREAM_SECTOR_SIZE) == -1) {
-				// pChannel->nSectorsToRead == 0 at this point means we wanted to flush channel
-				// STREAM_WAITING is a little hack to make CStreaming not process this data
-				pChannel->nStatus = pChannel->nSectorsToRead == 0 ? STREAM_WAITING : STREAM_ERROR;
-			} else {
-				pChannel->nStatus = STREAM_NONE;
-			}
-		}
+		lseek(pChannel->hFile, (size_t)pChannel->nSectorOffset * (size_t)CDSTREAM_SECTOR_SIZE, SEEK_SET);
+		int32 status = read(pChannel->hFile, pChannel->pBuffer, pChannel->nSectorsToRead * CDSTREAM_SECTOR_SIZE) == -1 ? STREAM_ERROR : STREAM_NONE;
 
 #ifndef ONE_THREAD_PER_CHANNEL
 		RemoveFirstInQueue(&gChannelRequestQ);
 #endif
 
-		pChannel->nSectorsToRead = 0;
-		if ( pChannel->bLocked )
 		{
-			pChannel->bLocked = 0;
-			sem_post(pChannel->pDoneSemaphore);
+			std::lock_guard<std::mutex> lock(gChannelDoneMutex);
+			pChannel->nStatus = status;
+			pChannel->nSectorsToRead = 0;
 		}
-		pChannel->bReading = false;
+		gChannelDone.notify_all();
 	}
-	char semName[20];
 #ifndef ONE_THREAD_PER_CHANNEL
-	for ( int32 i = 0; i < gNumChannels; i++ )
-	{
-		RE3_SEM_CLOSE(gpReadInfo[i].pDoneSemaphore, "/semaphore_done%d", i);
-	}
 	RE3_SEM_CLOSE(gCdStreamSema, "/semaphore_cd_stream");
 	free(gChannelRequestQ.items);
 #else
 	RE3_SEM_CLOSE(gpReadInfo[channel].pStartSemaphore, "/semaphore_start%d", channel);
-
-	RE3_SEM_CLOSE(gpReadInfo[channel].pDoneSemaphore, "/semaphore_done%d", channel);
 #endif
 	if (gpReadInfo)
 		free(gpReadInfo);
@@ -592,12 +525,8 @@ CdStreamGetImageName(int32 cd)
 void
 CdStreamRemoveImages(void)
 {
-	for ( int32 i = 0; i < gNumChannels; i++ ) {
-#ifdef FLUSHABLE_STREAMING
-		flushStream[i] = 1;
-#endif
+	for ( int32 i = 0; i < gNumChannels; i++ )
 		CdStreamSync(i);
-	}
 
 	for ( int32 i = 0; i < gNumImages; i++ )
 	{
