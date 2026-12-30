@@ -369,8 +369,8 @@ CCoronas::Render(void)
 							(spriteCoors.y - (screenh/2)) * flare->position + (screenh/2),
 							spriteCoors.z,
 #ifdef FIX_BUGS
-							SCREEN_SCALE_X(4.0f) * flare->size * spritew/spriteh,
-							SCREEN_SCALE_Y(4.0f) * flare->size,
+							SCREEN_STRETCH_Y(4.0f)*flare->size * spritew/spriteh,
+							SCREEN_STRETCH_Y(4.0f)*flare->size,
 #else
 							4.0f*flare->size * spritew/spriteh,
 							4.0f*flare->size,
