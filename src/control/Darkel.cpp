@@ -117,7 +117,8 @@ CDarkel::DrawMessages()
 			CFont::SetRightJustifyOn();
 			CFont::SetFontStyle(FONT_HEADING);
 			if (TimeLimit >= 0) {
-				uint32 timeLeft = TimeLimit - (CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart);
+				// the clock runs on between logical frames, the next one ends the rampage
+				uint32 timeLeft = Max((int32)(TimeLimit - (CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart)), 0);
 				sprintf(gString, "%d:%02d", timeLeft / 60000, timeLeft % 60000 / 1000);
 				AsciiToUnicode(gString, gUString);
 				if (timeLeft > 4000 || CTimer::GetFrameCounter() & 1) {
