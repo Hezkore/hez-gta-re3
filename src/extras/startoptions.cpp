@@ -670,7 +670,7 @@ GetDrawnDoorError(CAutomobile *car, eDoors door, int32 component)
 void
 StartOptions::StoreDrawnDoors(CAutomobile *car)
 {
-	if ( car != FindPlayerPed()->m_pMyVehicle )
+	if ( FindPlayerPed() == nil || car != FindPlayerPed()->m_pMyVehicle )
 		return;
 	drawnLeftDoorAngle = RADTODEG(car->Doors[DOOR_FRONT_LEFT].m_fAngle);
 	drawnRightDoorAngle = RADTODEG(car->Doors[DOOR_FRONT_RIGHT].m_fAngle);
