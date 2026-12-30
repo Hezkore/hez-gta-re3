@@ -69,6 +69,12 @@
 	#define FREE_CAM_TOGGLE
 #endif
 
+#ifdef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+	#define KEEP_OFFSCREEN_TOGGLE MENUACTION_CFO_SELECT, "FEM_KOS", { new CCFOSelect((int8*)&CPopulation::bKeepOffscreenPedsAndCars, "Enhancements", "KeepOffscreenPedsAndCars", off_on, 2, false) },
+#else
+	#define KEEP_OFFSCREEN_TOGGLE
+#endif
+
 #ifdef PS2_ALPHA_TEST
 	#define DUALPASS_SELECTOR MENUACTION_CFO_SELECT, "FEM_2PR", { new CCFOSelect((int8*)&gPS2alphaTest, "Graphics", "PS2AlphaTest", off_on, 2, false) },
 #else
@@ -201,6 +207,9 @@ void RestoreDefEnhancements(int8 action) {
 	CRadar::bShowAllShops = false;
 	CHud::bHideLargeAmmoCount = false;
 	CGarages::bExtralessVehicleGlitch = false;
+	#ifdef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+		CPopulation::bKeepOffscreenPedsAndCars = false;
+	#endif
 	#ifdef FREE_CAM
 		TheCamera.bFreeCam = false;
 		TheCamera.bHighVehicleCamera = false;
@@ -1029,6 +1038,7 @@ CMenuScreenCustom aScreens[MENUPAGES] = {
 		MENUACTION_CFO_SELECT,	"FEM_SHP", { new CCFOSelect((int8*)&CRadar::bShowAllShops, "Enhancements", "ShowAllShops", off_on, 2, false) },
 		MENUACTION_CFO_SELECT,	"FEM_HAC", { new CCFOSelect((int8*)&CHud::bHideLargeAmmoCount, "Enhancements", "HideLargeAmmoCount", off_on, 2, false) },
 		FREE_CAM_TOGGLE
+		KEEP_OFFSCREEN_TOGGLE
 		MENUACTION_CFO_SELECT,	"FEM_XVG", { new CCFOSelect((int8*)&CGarages::bExtralessVehicleGlitch, "Enhancements", "ExtralessVehicleGlitch", off_on, 2, false) },
 		MENUACTION_CFO_DYNAMIC,	"FET_DEF", { new CCFODynamic(nil, nil, nil, nil, RestoreDefEnhancements) },
 		MENUACTION_CHANGEMENU,	"FEDS_TB", { nil, SAVESLOT_NONE, MENUPAGE_NONE },

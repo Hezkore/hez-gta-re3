@@ -734,8 +734,11 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 		}
 		float distanceToPlayer = (pVehicle->GetPosition() - vecPlayerPos).Magnitude2D();
 		float threshold = 50.0f;
-#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
-		if (pVehicle->GetIsOnScreen() ||
+		if (
+#ifdef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+			CPopulation::bKeepOffscreenPedsAndCars ||
+#endif
+			pVehicle->GetIsOnScreen() ||
 			TheCamera.Cams[TheCamera.ActiveCam].LookingLeft ||
 			TheCamera.Cams[TheCamera.ActiveCam].LookingRight ||
 			TheCamera.Cams[TheCamera.ActiveCam].LookingBehind ||
@@ -746,7 +749,6 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 			pVehicle->bIsLawEnforcer ||
 			pVehicle->bIsCarParkVehicle
 			)
-#endif
 		{
 			threshold = 130.0f * TheCamera.GenerationDistMultiplier;
 		}

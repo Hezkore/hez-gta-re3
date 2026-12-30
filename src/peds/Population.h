@@ -48,6 +48,9 @@ public:
 	static uint32 ms_nNumCivFemale;
 	static uint32 ms_nNumCop;
 	static bool bZoneChangeHasHappened;
+#ifdef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+	static bool bKeepOffscreenPedsAndCars;
+#endif
 	static uint32 ms_nNumEmergency;
 	static int8 m_CountDownToPedsAtStart;
 	static uint32 ms_nNumGang1;
