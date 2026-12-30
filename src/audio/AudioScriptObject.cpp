@@ -93,6 +93,11 @@ cAudioScriptObject::SaveAllAudioScriptObjects(uint8 *buf, uint32 *size)
 void
 PlayOneShotScriptObject(uint8 id, CVector const &pos)
 {
+#ifdef FIX_BUGS
+	/* BUG: if audio is not initialized, this object will not be freed. */
+	if (!DMAudio.IsAudioInitialised())
+		return;
+#endif
 	cAudioScriptObject *audioScriptObject = new cAudioScriptObject();
 	audioScriptObject->Posn = pos;
 	audioScriptObject->AudioId = id;

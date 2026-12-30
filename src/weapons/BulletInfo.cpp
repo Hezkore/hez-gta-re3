@@ -201,7 +201,12 @@ void CBulletInfo::Update(void)
 				vecNewPos = point.point;
 #endif
 			}
+#ifdef FIX_BUGS
+			/* BUG: if audio is not initialized, these objects will not be freed. */
+			if (pBullet->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE && bAddSound && DMAudio.IsAudioInitialised()) {
+#else
 			if (pBullet->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE && bAddSound) {
+#endif
 				cAudioScriptObject* pAudio;
 				switch (pHitEntity->GetType()) {
 				case ENTITY_TYPE_BUILDING:

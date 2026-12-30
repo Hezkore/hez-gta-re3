@@ -628,6 +628,11 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 void
 PlayAnnouncement(uint8 sound, uint8 station)
 {
+#ifdef FIX_BUGS
+	/* BUG: if audio is not initialized, this object will not be freed. */
+	if (!DMAudio.IsAudioInitialised())
+		return;
+#endif
 	// this was gone in a PC version but inlined on PS2
 	cAudioScriptObject *obj = new cAudioScriptObject;
 	obj->AudioId = sound;
