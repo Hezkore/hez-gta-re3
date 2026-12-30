@@ -46,6 +46,9 @@ uint32 CPopulation::ms_nNumCivMale;
 uint32 CPopulation::ms_nNumCivFemale;
 uint32 CPopulation::ms_nNumCop;
 bool CPopulation::bZoneChangeHasHappened;
+#ifdef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+bool CPopulation::bKeepOffscreenPedsAndCars = false;
+#endif
 uint32 CPopulation::ms_nNumEmergency;
 int8 CPopulation::m_CountDownToPedsAtStart;
 uint32 CPopulation::ms_nNumGang1;
@@ -1110,8 +1113,11 @@ CPopulation::ManagePopulation(void)
 				(!ped->bCullExtraFarAway && PedCreationDistMultiplier() * PED_REMOVE_DIST * TheCamera.GenerationDistMultiplier < dist)) {
 				pedIsFarAway = true;
 			}
-#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
-			else if (PedCreationDistMultiplier() * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT < dist) {
+			else if (PedCreationDistMultiplier() * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT < dist
+#ifdef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+				&& !bKeepOffscreenPedsAndCars
+#endif
+				) {
 				if (CTimer::GetTimeInMilliseconds() > ped->m_nExtendedRangeTimer && !ped->GetIsOnScreen()) {
 					if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER
 						&& TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER_RUNABOUT
@@ -1124,7 +1130,6 @@ CPopulation::ManagePopulation(void)
 				}
 						
 			}
-#endif
 			else {
 				ped->m_nExtendedRangeTimer = ped->m_nPedType == PEDTYPE_COP ? CTimer::GetTimeInMilliseconds() + 10000 : CTimer::GetTimeInMilliseconds() + 4000;
 			}

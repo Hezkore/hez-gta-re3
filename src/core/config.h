@@ -285,8 +285,7 @@ enum Config {
 
 #define NO_MOVIES	// add option to disable intro videos
 
-#define EXTENDED_OFFSCREEN_DESPAWN_RANGE // Use onscreen despawn range for offscreen peds and vehicles to avoid them despawning in the distance when you look
-                                         // away
+#define EXTENDED_OFFSCREEN_DESPAWN_RANGE // Add an option to use the onscreen despawn range for offscreen peds and vehicles, so they don't despawn in the distance when you look away
 
 #if defined(__LP64__) || defined(_WIN64)
 #define FIX_BUGS_64 // Must have fixes to be able to run 64 bit build

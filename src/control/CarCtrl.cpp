@@ -966,8 +966,11 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 		}
 		float distanceToPlayer = (pVehicle->GetPosition() - vecPlayerPos).Magnitude2D();
 		float threshold = OFFSCREEN_DESPAWN_RANGE;
-#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
-		if (pVehicle->GetIsOnScreen() ||
+		if (
+#ifdef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+			CPopulation::bKeepOffscreenPedsAndCars ||
+#endif
+			pVehicle->GetIsOnScreen() ||
 			TheCamera.Cams[TheCamera.ActiveCam].LookingLeft ||
 			TheCamera.Cams[TheCamera.ActiveCam].LookingRight ||
 			TheCamera.Cams[TheCamera.ActiveCam].LookingBehind ||
@@ -979,14 +982,14 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 			pVehicle->bIsCarParkVehicle ||
 			CTimer::GetTimeInMilliseconds() < pVehicle->m_nSetPieceExtendedRangeTime
 			)
-#endif
 		{
 			threshold = ONSCREEN_DESPAWN_RANGE * TheCamera.GenerationDistMultiplier;
 		}
-#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+#ifdef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+		if (!CPopulation::bKeepOffscreenPedsAndCars)
+#endif
 		if (TheCamera.GetForward().z < -0.9f)
 			threshold = 70.0f;
-#endif
 		if (pVehicle->bExtendedRange)
 			threshold *= EXTENDED_RANGE_DESPAWN_MULTIPLIER;
 		if (distanceToPlayer > threshold && !CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition())){
