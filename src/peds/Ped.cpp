@@ -7017,7 +7017,12 @@ CPed::SetPedPositionInCar(void)
 			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_VAN_GET_IN_REAR_LHS)
 			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_VAN_GET_IN_REAR_RHS)
 			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_COACH_GET_IN_LHS)
-			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_COACH_GET_IN_RHS)) {
+			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_COACH_GET_IN_RHS)
+#ifdef FIX_BUGS
+			// a player who accelerates right after a quick jack sits down while this one still plays
+			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_QUICKJACK)
+#endif
+			) {
 			notYet = true;
 		}
 		if (notYet) {
