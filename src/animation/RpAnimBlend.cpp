@@ -532,7 +532,6 @@ RpAnimBlendClumpStoreFrames(RpClump *clump)
 	CAnimBlendClumpData *clumpData = *RPANIMBLENDCLUMPDATA(clump);
 
 	if(clumpData->prevMatrices == nil && clumpData->prevFrames == nil)
-	if(clumpData->prevMatrices == nil && clumpData->prevFrames == nil)
 		return;
 	if(clumpData->skinned)
 		for(i = 0; i < clumpData->numFrames; i++)
