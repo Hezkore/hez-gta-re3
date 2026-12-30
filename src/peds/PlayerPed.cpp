@@ -1511,7 +1511,8 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 	}
 
 #ifdef FREE_CAM
-	if (TheCamera.Cams[0].Using3rdPersonMouseCam() && smoothSprayRate > 0.0f) {
+	// the camera turns the player while he shoots, but a crouched one who does not shoot has a spray rate too
+	if (TheCamera.Cams[0].Using3rdPersonMouseCam() && smoothSprayRate > 0.0f && m_nPedState == PED_ATTACK) {
 		padMoveInGameUnit = 0.0f;
 		smoothSprayWithoutMove = false;
 	}

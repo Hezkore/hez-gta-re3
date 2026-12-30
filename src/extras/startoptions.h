@@ -1,6 +1,7 @@
 #pragma once
 
 class CAutomobile;
+class CPed;
 class CVehicle;
 class CVector;
 
@@ -22,6 +23,11 @@ namespace StartOptions
 	void SetGarageExtrasTest(const char *modelNames);
 	// -shake STRENGTH keeps the camera shaking, as an explosion of that strength does for a moment
 	void SetShake(const char *strength);
+	// -jackcar MODEL makes a car with a driver on the nearest road and sends the player to steal it
+	void SetCarToJack(const char *modelName);
+	// -trackplayer prints where the body of the player is drawn, each time it is drawn
+	void TrackPlayer(void);
+	void PrintDrawnPlayer(CPed *player);
 	// -playerstate prints the ped state of the player each time it changes or he is moved far
 	void PrintPlayerState(void);
 	// -godmode starts with the Godmode choice of the debug menu on

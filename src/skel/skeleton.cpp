@@ -164,6 +164,8 @@ rsPreInitCommandLine(RwChar *arg)
 	static const RwChar *OPTION_PLAYER_MODEL = RWSTRING("-playermodel");
 	static const RwChar *OPTION_GARAGE_EXTRAS = RWSTRING("-garageextras");
 	static const RwChar *OPTION_SHAKE = RWSTRING("-shake");
+	static const RwChar *OPTION_JACK_CAR = RWSTRING("-jackcar");
+	static const RwChar *OPTION_TRACK_PLAYER = RWSTRING("-trackplayer");
 	static const RwChar *OPTION_PLAYER_STATE = RWSTRING("-playerstate");
 	static const RwChar *OPTION_GOD_MODE = RWSTRING("-godmode");
 	static const RwChar *OPTION_KILL_SEEN = RWSTRING("-killseen");
@@ -195,6 +197,8 @@ rsPreInitCommandLine(RwChar *arg)
 			StartOptions::SetPadFeed(arg);
 		else if( optionTakingValue == OPTION_PLAYER_MODEL )
 			StartOptions::SetPlayerModel(arg);
+		else if( optionTakingValue == OPTION_JACK_CAR )
+			StartOptions::SetCarToJack(arg);
 		else if( optionTakingValue == OPTION_GARAGE_EXTRAS )
 			StartOptions::SetGarageExtrasTest(arg);
 		else if( optionTakingValue == OPTION_SHAKE )
@@ -259,6 +263,16 @@ rsPreInitCommandLine(RwChar *arg)
 	if( !strcmp(arg, OPTION_DRUNK) )
 	{
 		optionTakingValue = OPTION_DRUNK;
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_JACK_CAR) )
+	{
+		optionTakingValue = OPTION_JACK_CAR;
+		return TRUE;
+	}
+	if( !strcmp(arg, OPTION_TRACK_PLAYER) )
+	{
+		StartOptions::TrackPlayer();
 		return TRUE;
 	}
 	if( !strcmp(arg, OPTION_PLAYER_STATE) )

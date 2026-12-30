@@ -61,6 +61,8 @@ static char garageStoredCarName[CAR_NAME_SIZE];
 static char garageNextCarName[CAR_NAME_SIZE];
 static float heldShakeStrength;
 static bool isPrintingPlayerState;
+static char carToJackName[CAR_NAME_SIZE];
+static bool isTrackingPlayer;
 static int printedPedState = -1;
 static bool printedInVehicle;
 static CVector printedPosition;
@@ -146,7 +148,7 @@ HasWaitingOptions(void)
 {
 	return cheats[0] != '\0' || carName[0] != '\0' || isTeleportWaiting || isTimeWaiting
 #ifdef DEBUG
-		|| playerModelName[0] != '\0' || garageStoredCarName[0] != '\0'
+		|| playerModelName[0] != '\0' || garageStoredCarName[0] != '\0' || carToJackName[0] != '\0'
 #endif
 		;
 }
@@ -344,6 +346,60 @@ HoldPlayerDrunk(void)
 
 #ifdef DEBUG
 void
+StartOptions::SetCarToJack(const char *modelName)
+{
+	strncpy(carToJackName, modelName, CAR_NAME_SIZE - 1);
+	carToJackName[CAR_NAME_SIZE - 1] = '\0';
+}
+
+static void
+SendPlayerToJackCar(void)
+{
+	int32 modelId;
+	CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(carToJackName, &modelId);
+	CVehicle *vehicle = nil;
+	if ( modelInfo != nil && modelInfo->GetModelType() == MITYPE_VEHICLE )
+		vehicle = SpawnCarOnNearestRoad(modelId);
+
+	if ( vehicle == nil || vehicle->SetUpDriver() == nil )
+		printf("could not make the car to jack %s with a driver\n", carToJackName);
+	else {
+		printf("sending the player to jack the car %s\n", carToJackName);
+		// the driver of an abandoned car leaves it, so the car waits as traffic does
+		vehicle->SetStatus(STATUS_PHYSICS);
+		vehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+		vehicle->AutoPilot.m_nCruiseSpeed = 0;
+		FindPlayerPed()->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicle);
+	}
+	carToJackName[0] = '\0';
+}
+
+void
+StartOptions::TrackPlayer(void)
+{
+	isTrackingPlayer = true;
+}
+
+// A rendered frame with no line has no player in it, and a body that jumps away for one line was drawn in the wrong place
+void
+StartOptions::PrintDrawnPlayer(CPed *player)
+{
+	if ( !isTrackingPlayer )
+		return;
+
+	CVector body = player->GetNodePosition(PED_MID);
+	CVector fromCar(0.0f, 0.0f, 0.0f);
+	if ( player->m_pMyVehicle )
+		fromCar = Invert(player->m_pMyVehicle->GetMatrix()) * body;
+	// one bone against another, since they move also when the body itself stands still
+	CVector footFromBody = player->GetNodePosition(PED_FOOTR) - body;
+	printf("player drawn in frame %u at %.3f of logical frame %u: ped state %d, in vehicle %d, body %.3f,%.3f,%.3f, from the car %.3f,%.3f,%.3f, right foot from the body %.4f,%.4f,%.4f\n",
+		CTimer::GetRenderFrameCounter(), CTimer::GetLogicalFrameFraction(), CTimer::GetFrameCounter(),
+		player->m_nPedState, player->bInVehicle, body.x, body.y, body.z, fromCar.x, fromCar.y, fromCar.z,
+		footFromBody.x, footFromBody.y, footFromBody.z);
+}
+
+void
 StartOptions::PrintPlayerState(void)
 {
 	isPrintingPlayerState = true;
@@ -479,6 +535,8 @@ StartOptions::Apply(void)
 #ifdef DEBUG
 	if ( playerModelName[0] != '\0' )
 		ChangePlayerModel();
+	if ( carToJackName[0] != '\0' )
+		SendPlayerToJackCar();
 	if ( garageStoredCarName[0] != '\0' )
 		TestGarageExtras();
 #endif
@@ -698,9 +756,9 @@ PrintPadFeedState(const PadFeedEvent &event)
 	float forwardSpeed = DotProduct(mover->GetMoveSpeed(), mover->GetForward());
 	// how far the camera looks away from where the player or the car points
 	float cameraTurn = CGeneral::LimitRadianAngle(TheCamera.GetForward().Heading() - mover->GetForward().Heading());
-	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d, menu page %d, map marker %d, map crosshair %.0f,%.0f, map legend %d, front doors drawn at %.2f and %.2f, off by %.2f and %.2f, driver door moved %d times and was drawn at %d places\n",
+	printf("pad feed %s=%.2f at %u ms: ped state %d, weapon %d with %d ammo, wanted level %d, camera mode %d, camera turn %.3f, player heading %.1f, crouched %d, forward speed %.3f, setup %d, fade %d, deadzone %d, stick %d,%d, car view %d, menu page %d, map marker %d, map crosshair %.0f,%.0f, map legend %d, front doors drawn at %.2f and %.2f, off by %.2f and %.2f, driver door moved %d times and was drawn at %d places\n",
 		event.control, event.value, event.atMilliseconds, player->GetPedState(), player->GetWeapon()->m_eWeaponType, player->GetWeapon()->m_nAmmoTotal,
-		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY, (int)TheCamera.CarZoomIndicator,
+		player->m_pWanted->m_nWantedLevel, TheCamera.Cams[TheCamera.ActiveCam].Mode, cameraTurn, RADTODEG(player->m_fRotationCur), player->bIsDucking, forwardSpeed, CPad::GetPad(0)->Mode, TheCamera.GetScreenFadeStatus(), CPad::StickDeadzone, CPad::GetPad(0)->NewState.LeftStickX, CPad::GetPad(0)->NewState.LeftStickY, (int)TheCamera.CarZoomIndicator,
 		FrontEndMenuManager.m_bMenuActive ? FrontEndMenuManager.m_nCurrScreen : MENUPAGE_NONE, GetMapMarker(), GetMapCrosshairOffset().x, GetMapCrosshairOffset().y, FrontEndMenuManager.m_PrefsShowLegends,
 		drawnLeftDoorAngle, drawnRightDoorAngle, drawnLeftDoorError, drawnRightDoorError, leftDoorMoves, leftDoorDrawnMoves);
 	// a test waits for these lines while the game still runs
