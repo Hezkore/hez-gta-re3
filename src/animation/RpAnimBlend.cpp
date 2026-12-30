@@ -175,6 +175,7 @@ RpAnimBlendClumpInitSkinned(RpClump *clump)
 		frames[i].hanimFrame = (RpHAnimStdInterpFrame*)rpHANIMHIERARCHYGETINTERPFRAME(hier, i);
 	}
 	clumpData->ForAllFrames(FrameInitCBskin, nil);
+	clumpData->AllocInterpolationMatrices(true);
 	clumpData->frames[0].flag |= AnimBlendFrameData::VELOCITY_EXTRACTION;
 }
 #endif
@@ -195,7 +196,7 @@ RpAnimBlendClumpInitNotSkinned(RpClump *clump)
 	frames = clumpData->frames;
 	RwFrameForAllChildren(root, FrameForAllChildrenFillFrameArrayCallBack, &frames);
 	clumpData->ForAllFrames(FrameInitCBnonskin, nil);
-	clumpData->AllocInterpolationMatrices();
+	clumpData->AllocInterpolationMatrices(false);
 	clumpData->frames[0].flag |= AnimBlendFrameData::VELOCITY_EXTRACTION;
 }
 
@@ -473,20 +474,58 @@ RpAnimBlendClumpUpdateAnimations(RpClump *clump, float timeDelta)
 // The bones are animated once per logical frame. To draw a clump between two logical
 // frames, the bones at the end of the previous one are remembered and the ones drawn
 // are put between those and the current ones. The real ones are put back before the
-// next logical frame so the game itself only works with those. Only clumps animated
-// through their RwFrames are handled, which is what the game's models are.
+// next logical frame so the game itself only works with those. A skinned clump keeps
+// its bones in the interp frames of its hierarchy, any other in the matrices of its
+// RwFrames.
 void
 RpAnimBlendClumpStoreFrames(RpClump *clump)
 {
 	int i;
 	CAnimBlendClumpData *clumpData = *RPANIMBLENDCLUMPDATA(clump);
 
-	if(clumpData->prevMatrices == nil)
-		return;
-	for(i = 0; i < clumpData->numFrames; i++)
-		clumpData->prevMatrices[i] = *RwFrameGetMatrix(clumpData->frames[i].frame);
+#ifdef PED_SKIN
+	if(clumpData->skinned)
+		for(i = 0; i < clumpData->numFrames; i++)
+			clumpData->prevFrames[i] = *clumpData->frames[i].hanimFrame;
+	else
+#endif
+		for(i = 0; i < clumpData->numFrames; i++)
+			clumpData->prevMatrices[i] = *RwFrameGetMatrix(clumpData->frames[i].frame);
 	clumpData->prevMatricesValid = true;
 }
+
+#ifdef PED_SKIN
+// an interp frame as a matrix and back, so both kinds of bones go through the same blend
+static void
+InterpFrameToMatrix(const RpHAnimStdInterpFrame *xform, CMatrix &m)
+{
+	RwMatrix rw;
+	CQuaternion q(xform->q.imag.x, xform->q.imag.y, xform->q.imag.z, xform->q.real);
+
+	q.Get(&rw);
+	m.GetRight() = rw.right;
+	m.GetForward() = rw.up;
+	m.GetUp() = rw.at;
+	m.GetPosition() = xform->t;
+}
+
+static void
+MatrixToInterpFrame(const CMatrix &m, RpHAnimStdInterpFrame *xform)
+{
+	RwMatrix rw;
+	CQuaternion q;
+
+	rw.right = m.GetRight();
+	rw.up = m.GetForward();
+	rw.at = m.GetUp();
+	q.Set(rw);
+	xform->q.imag.x = q.x;
+	xform->q.imag.y = q.y;
+	xform->q.imag.z = q.z;
+	xform->q.real = q.w;
+	xform->t = m.GetPosition();
+}
+#endif
 
 // The first frame is the root and, with the entity matrix, puts the body in the world.
 // The game and the animation hand offsets between the two, a ped is put in the seat as
@@ -500,27 +539,49 @@ RpAnimBlendClumpInterpolateFrames(RpClump *clump, float t, const CMatrix *prevEn
 	int i;
 	CAnimBlendClumpData *clumpData = *RPANIMBLENDCLUMPDATA(clump);
 
-	if(clumpData->prevMatrices == nil || !clumpData->prevMatricesValid || clumpData->matricesInterpolated)
+	if(!clumpData->prevMatricesValid || clumpData->matricesInterpolated)
 		return;
 	clumpData->matricesInterpolated = true;
 
 	for(i = 0; i < clumpData->numFrames; i++){
-		RwMatrix *mat = RwFrameGetMatrix(clumpData->frames[i].frame);
-		clumpData->realMatrices[i] = *mat;
+		CMatrix prev, cur, drawn;
+		RwMatrix *mat = nil;
 
-		CMatrix prev(&clumpData->prevMatrices[i]);
-		CMatrix cur(&clumpData->realMatrices[i]);
-		CMatrix drawn(mat);
+#ifdef PED_SKIN
+		if(clumpData->skinned){
+			clumpData->realFrames[i] = *clumpData->frames[i].hanimFrame;
+			InterpFrameToMatrix(&clumpData->prevFrames[i], prev);
+			InterpFrameToMatrix(&clumpData->realFrames[i], cur);
+		}else
+#endif
+		{
+			mat = RwFrameGetMatrix(clumpData->frames[i].frame);
+			clumpData->realMatrices[i] = *mat;
+			prev.Attach(&clumpData->prevMatrices[i]);
+			cur.Attach(&clumpData->realMatrices[i]);
+		}
 		if(i == 0 && prevEnt){
 			CMatrix world;
 			world.Interpolate(*prevEnt * prev, *curEnt * cur, t);
 			drawn = Invert(*drawnEnt) * world;
-		}else{
+		}else
 			drawn.Interpolate(prev, cur, t);
-			drawn.UpdateRW();
+#ifdef PED_SKIN
+		if(clumpData->skinned)
+			MatrixToInterpFrame(drawn, clumpData->frames[i].hanimFrame);
+		else
+#endif
+		{
+			CMatrix out(mat);
+			out = drawn;
 		}
 	}
-	RwFrameUpdateObjects(RpClumpGetFrame(clump));
+#ifdef PED_SKIN
+	if(clumpData->skinned)
+		RpHAnimHierarchyUpdateMatrices(GetAnimHierarchyFromSkinClump(clump));
+	else
+#endif
+		RwFrameUpdateObjects(RpClumpGetFrame(clump));
 }
 
 void
@@ -533,6 +594,14 @@ RpAnimBlendClumpRestoreFrames(RpClump *clump)
 		return;
 	clumpData->matricesInterpolated = false;
 
+#ifdef PED_SKIN
+	if(clumpData->skinned){
+		for(i = 0; i < clumpData->numFrames; i++)
+			*clumpData->frames[i].hanimFrame = clumpData->realFrames[i];
+		RpHAnimHierarchyUpdateMatrices(GetAnimHierarchyFromSkinClump(clump));
+		return;
+	}
+#endif
 	for(i = 0; i < clumpData->numFrames; i++){
 		RwMatrix *mat = RwFrameGetMatrix(clumpData->frames[i].frame);
 		*mat = clumpData->realMatrices[i];
@@ -550,8 +619,15 @@ RpAnimBlendClumpGetRootPositions(RpClump *clump, CVector *prev, CVector *cur)
 {
 	CAnimBlendClumpData *clumpData = *RPANIMBLENDCLUMPDATA(clump);
 
-	if(clumpData->prevMatrices == nil || !clumpData->prevMatricesValid)
+	if(!clumpData->prevMatricesValid)
 		return false;
+#ifdef PED_SKIN
+	if(clumpData->skinned){
+		*prev = clumpData->prevFrames[0].t;
+		*cur = clumpData->matricesInterpolated ? clumpData->realFrames[0].t : clumpData->frames[0].hanimFrame->t;
+		return true;
+	}
+#endif
 	*prev = clumpData->prevMatrices[0].pos;
 	if(clumpData->matricesInterpolated)
 		*cur = clumpData->realMatrices[0].pos;

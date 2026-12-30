@@ -1632,7 +1632,8 @@ static bool
 BodyJumped(CPhysical *ent)
 {
 	const CMatrix &cur = ent->m_bInterpolated ? ent->m_realMatrix : ent->GetMatrix();
-	RpClump *clump = AnimatedClump(ent);
+	// without smooth animations the previous root bone is not kept
+	RpClump *clump = CMenuManager::m_PrefsSmoothAnims ? AnimatedClump(ent) : nil;
 	CVector prevRoot(0.0f, 0.0f, 0.0f), curRoot(0.0f, 0.0f, 0.0f);
 
 	if(clump)

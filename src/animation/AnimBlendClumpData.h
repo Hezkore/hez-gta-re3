@@ -43,13 +43,19 @@ public:
 	};
 	// order of frames is determined by RW hierarchy
 	AnimBlendFrameData *frames;
-	// the frame matrices at the end of the previous logical frame and the real current
-	// ones, kept while the drawn ones are put between the two, see
-	// RpAnimBlendClumpInterpolateFrames(). only for clumps animated through RwFrames
-	RwMatrix *prevMatrices;
-	RwMatrix *realMatrices;
+	// the bones at the end of the previous logical frame and the real current ones, kept
+	// while the drawn ones are put between the two, see RpAnimBlendClumpInterpolateFrames().
+	// a skinned clump animates the interp frames of its hierarchy, any other the matrices
+	// of its RwFrames
 	bool prevMatricesValid;
 	bool matricesInterpolated;
+	RwMatrix *prevMatrices;
+	RwMatrix *realMatrices;
+#ifdef PED_SKIN
+	bool skinned;
+	RpHAnimStdInterpFrame *prevFrames;
+	RpHAnimStdInterpFrame *realFrames;
+#endif
 
 	CAnimBlendClumpData(void);
 	~CAnimBlendClumpData(void);
@@ -58,7 +64,7 @@ public:
 	void SetNumberOfBones(int n) { SetNumberOfFrames(n); }
 #endif
 	void ForAllFrames(void (*cb)(AnimBlendFrameData*, void*), void *arg);
-	void AllocInterpolationMatrices(void);
+	void AllocInterpolationMatrices(bool isSkinned);
 	void FreeInterpolationMatrices(void);
 };
 #ifndef PED_SKIN

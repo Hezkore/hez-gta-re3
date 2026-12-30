@@ -8,10 +8,15 @@ CAnimBlendClumpData::CAnimBlendClumpData(void)
 	numFrames = 0;
 	velocity2d = nil;
 	frames = nil;
-	prevMatrices = nil;
-	realMatrices = nil;
 	prevMatricesValid = false;
 	matricesInterpolated = false;
+	prevMatrices = nil;
+	realMatrices = nil;
+#ifdef PED_SKIN
+	skinned = false;
+	prevFrames = nil;
+	realFrames = nil;
+#endif
 	link.Init();
 }
 
@@ -35,9 +40,17 @@ CAnimBlendClumpData::SetNumberOfFrames(int n)
 
 // Called once the frames are known, allocates what the interpolation keeps for them
 void
-CAnimBlendClumpData::AllocInterpolationMatrices(void)
+CAnimBlendClumpData::AllocInterpolationMatrices(bool isSkinned)
 {
 	FreeInterpolationMatrices();
+#ifdef PED_SKIN
+	skinned = isSkinned;
+	if(skinned){
+		prevFrames = (RpHAnimStdInterpFrame*)RwMallocAlign(numFrames * sizeof(RpHAnimStdInterpFrame), 64);
+		realFrames = (RpHAnimStdInterpFrame*)RwMallocAlign(numFrames * sizeof(RpHAnimStdInterpFrame), 64);
+		return;
+	}
+#endif
 	prevMatrices = (RwMatrix*)RwMallocAlign(numFrames * sizeof(RwMatrix), 64);
 	realMatrices = (RwMatrix*)RwMallocAlign(numFrames * sizeof(RwMatrix), 64);
 }
@@ -51,6 +64,14 @@ CAnimBlendClumpData::FreeInterpolationMatrices(void)
 		RwFreeAlign(realMatrices);
 	prevMatrices = nil;
 	realMatrices = nil;
+#ifdef PED_SKIN
+	if(prevFrames)
+		RwFreeAlign(prevFrames);
+	if(realFrames)
+		RwFreeAlign(realFrames);
+	prevFrames = nil;
+	realFrames = nil;
+#endif
 	prevMatricesValid = false;
 	matricesInterpolated = false;
 }
