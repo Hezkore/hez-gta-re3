@@ -317,23 +317,22 @@ CdStreamSync(int32 channel)
 	
 	if ( _gbCdStreamAsync )
 	{
+#ifdef FIX_BUGS
+		ASSERT( pChannel->pDoneSemaphore != nil );
+
+		// an earlier read that nobody waited for leaves its signal behind
+		while ( pChannel->nSectorsToRead != 0 )
+			WaitForSingleObject(pChannel->pDoneSemaphore, INFINITE);
+#else
 		if ( pChannel->nSectorsToRead != 0 )
 		{
 			pChannel->bLocked = true;
 
 			ASSERT( pChannel->pDoneSemaphore != nil );
 
-			// Deadlock fix 1
-#ifdef FIX_BUGS
-			// This is while loop on Posix streamer, for spurious wakeups
-			if (pChannel->bLocked && pChannel->nSectorsToRead != 0){
-				WaitForSingleObject(pChannel->pDoneSemaphore, INFINITE);
-			}
-			pChannel->bLocked = false;
-#else
 			WaitForSingleObject(pChannel->pDoneSemaphore, INFINITE);
-#endif
 		}
+#endif
 
 		pChannel->bReading = false;
 		
@@ -462,13 +461,12 @@ WINAPI CdStreamThread(LPVOID lpThreadParameter)
 		
 		pChannel->nSectorsToRead = 0;
 		
+#ifndef FIX_BUGS
+		// CdStreamSync can start to wait right after this check, and then waits forever
 		if ( pChannel->bLocked )
+#endif
 		{
 			ASSERT( pChannel->pDoneSemaphore != nil );
-			// Deadlock fix 2
-#ifdef FIX_BUGS
-			pChannel->bLocked = 0;
-#endif
 			ReleaseSemaphore(pChannel->pDoneSemaphore, 1, NULL);
 		}
 		

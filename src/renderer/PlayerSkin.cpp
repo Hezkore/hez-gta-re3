@@ -54,6 +54,9 @@ LoadPlayerDff(void)
 
 	FindPlayerDff(offset, size);
 	buffer = (uint8*)RwMallocAlign(size << 11, 2048);
+#ifdef FIX_BUGS
+	CdStreamSync(0); // the city can still be loading on this channel, and then nothing is read here
+#endif
 	CdStreamRead(0, buffer, offset, size);
 	CdStreamSync(0);
 

@@ -42,7 +42,3 @@ bool CdStreamAddImage(char const *path);
 char *CdStreamGetImageName(int32 cd);
 void CdStreamRemoveImages(void);
 int32 CdStreamGetNumImages(void);
-
-#ifdef FLUSHABLE_STREAMING
-extern bool flushStream[MAX_CDCHANNELS];
-#endif
