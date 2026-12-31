@@ -1356,15 +1356,15 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 #define CAN_AIM_WITH_ARM (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM) && !bIsDucking && !bCrouchWhenShooting)
 		// Weapons except throwable and melee ones
 		if (weaponInfo->m_nWeaponSlot > 2) {
-			if ((padUsed->GetTarget() && CAN_AIM_WITH_ARM) || padUsed->GetWeapon()) {
+			bool aimsCrouched = padUsed->GetTarget() && bIsDucking && weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM) && GetCrouchFireAnim(weaponInfo);
+			if ((padUsed->GetTarget() && CAN_AIM_WITH_ARM) || aimsCrouched || padUsed->GetWeapon()) {
 				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
 
 				m_cachedCamSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
 				m_cachedCamFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
 				m_cachedCamUp = TheCamera.Cams[TheCamera.ActiveCam].Up;
 				
-				// On this one we can rotate arm.
-				if (CAN_AIM_WITH_ARM) {
+				if (CAN_AIM_WITH_ARM || aimsCrouched) {
 					pointedGun = 2;
 					m_bFreeAimActive = true;
 					SetLookFlag(limitedCam, true, true);
@@ -1375,7 +1375,9 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 						// This is a seperate ped state just for pointing gun. Used for target button
 						SetPointGunAt(nil);
 					}
-				} else {
+				}
+				// Only a standing player can rotate his arm alone
+				if (!CAN_AIM_WITH_ARM) {
 					m_fRotationDest = limitedCam;
 					changedHeadingRate = 2;
 					m_headingRate = 12.5f;
@@ -1414,6 +1416,12 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 		} else {
 			pointedGun = 0;
 			ClearPointGunAt();
+			// The aim replaced the crouch animation, and he stands up without one
+			if (bIsDucking) {
+				CAnimBlendAssociation *crouchAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_WEAPON, 8.0f);
+				crouchAssoc->SetCurrentTime(crouchAssoc->hierarchy->totalLength);
+				crouchAssoc->flags &= ~ASSOC_RUNNING;
+			}
 		}
 	}
 #endif
