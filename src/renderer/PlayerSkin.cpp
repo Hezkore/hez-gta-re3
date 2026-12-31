@@ -15,6 +15,9 @@
 #include "Timer.h"
 #include "Lights.h"
 #include "MemoryMgr.h"
+#ifdef PED_SKIN
+#include "Bones.h"
+#endif
 
 RpClump *gpPlayerClump;
 float gOldFov;
@@ -141,6 +144,31 @@ CPlayerSkin::EndFrontendSkinEdit(void)
 	CDraw::SetFOV(gOldFov);
 }
 
+#ifdef PED_SKIN
+// Only an animation turns a skinned mesh upright, and here none is loaded
+static void
+StandSkinnedClumpUp(RpClump *clump)
+{
+	RpAtomic *atomic = IsClumpSkinned(clump);
+	if (atomic == nil)
+		return;
+
+	const RwV3d axisX = { 1.0f, 0.0f, 0.0f };
+	const RwV3d axisY = { 0.0f, 1.0f, 0.0f };
+	RpHAnimHierarchy *hier = GetAnimHierarchyFromClump(clump);
+	const RwMatrix *skinToBone = RpSkinGetSkinToBoneMatrices(RpSkinGeometryGetSkin(RpAtomicGetGeometry(atomic)));
+	RwMatrix waist, head;
+	RwMatrixInvert(&waist, &skinToBone[RpHAnimIDGetIndex(hier, BONE_waist)]);
+	RwMatrixInvert(&head, &skinToBone[RpHAnimIDGetIndex(hier, BONE_head)]);
+	CVector spine = CVector(head.pos) - CVector(waist.pos);
+
+	if (Abs(spine.x) > Abs(spine.y) && Abs(spine.x) > Abs(spine.z))
+		RwFrameRotate(RpClumpGetFrame(clump), &axisY, spine.x > 0.0f ? -90.0f : 90.0f, rwCOMBINEPRECONCAT);
+	else if (Abs(spine.y) > Abs(spine.z))
+		RwFrameRotate(RpClumpGetFrame(clump), &axisX, spine.y > 0.0f ? 90.0f : -90.0f, rwCOMBINEPRECONCAT);
+}
+#endif
+
 void
 CPlayerSkin::RenderFrontendSkinEdit(void)
 {
@@ -163,6 +191,9 @@ CPlayerSkin::RenderFrontendSkinEdit(void)
 	RwFrameTranslate(frame, &pos, rwCOMBINEPRECONCAT);
 	RwFrameRotate(frame, &axis1, -90.0f, rwCOMBINEPRECONCAT);
 	RwFrameRotate(frame, &axis2, rotation, rwCOMBINEPRECONCAT);
+#ifdef PED_SKIN
+	StandSkinnedClumpUp(gpPlayerClump);
+#endif
 	RwFrameUpdateObjects(frame);
 	SetAmbientColours(&AmbientColor);
 	RpClumpRender(gpPlayerClump);
