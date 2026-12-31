@@ -138,8 +138,12 @@ CBaseModelInfo::SetModelName(const char *name)
 void
 CBaseModelInfo::DeleteChunk(void)
 {
-	// BUG? what if we're not using chunks?
+#ifdef FIX_BUGS
+	// without chunks this is the model's name, and the next new game still writes to it
+	if(gUseChunkFiles && m_chunk){
+#else
 	if(m_chunk){
+#endif
 		CStreaming::UnregisterPointer(&m_chunk, 2);
 		cSmallHeap::msInstance.Free(m_chunk);
 		m_chunk = nil;
