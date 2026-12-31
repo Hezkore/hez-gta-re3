@@ -848,20 +848,8 @@ void CGame::InitialiseWhenRestarting(void)
 #ifdef XBOX_MESSAGE_SCREEN
 		FrontEndMenuManager.ProcessDialogTimer();
 #endif
-	}
-	
-	FrontEndMenuManager.m_bWantToLoad = true;
-	CTimer::Update();
-	
-	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-#ifdef USE_TEXTURE_POOL
-	_TexturePoolsUnknown(true);
-#endif
-}
 
-void CGame::Process(void) 
-{
-	if (FrontEndMenuManager.m_bWantToLoad) {
+		// the scripts make the player, and the first rendered frame needs him even when no logical frame is due yet
 		CTheScripts::StartTestScript();
 		CTheScripts::Process();
 		TheCamera.Process();
@@ -875,6 +863,17 @@ void CGame::Process(void)
 		CStreaming::LoadScene(TheCamera.GetPosition());
 		FrontEndMenuManager.m_bWantToLoad = false;
 	}
+	
+	CTimer::Update();
+	
+	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
+#ifdef USE_TEXTURE_POOL
+	_TexturePoolsUnknown(true);
+#endif
+}
+
+void CGame::Process(void) 
+{
 	// with the menu up the game is paused and the pads and the menu run once per rendered
 	// frame instead, see Idle(), so the menu is as smooth as the game
 	if (!FrontEndMenuManager.m_bMenuActive) {
